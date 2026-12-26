@@ -1,0 +1,35 @@
+# Voice AI margin calculator
+
+[Open the free calculator](https://vyldor.github.io/voice-ai-margin/) · [Compare subscriptions with different AI usage](https://www.vyldor.com/sample?from=voicegithub)
+
+If you sell a voice receptionist by the call but pay your vendors by the minute, a call count alone cannot show whether a customer covers the bill. Use one month for one customer at a time. Enter only totals. The calculator runs in the browser.
+
+## Example for an AI receptionist
+
+Suppose a customer pays $49 a month for up to 100 calls. Assume a combined cost of $0.10 per billed minute and zero other expenses. The following figures are simulated.
+
+| Average billed time | Calls | Monthly minutes | Voice cost | Left after voice costs |
+|---|---:|---:|---:|---:|
+| 2 minutes | 100 | 200 | $20 | $29 |
+| 8 minutes | 100 | 800 | $80 | −$31 |
+
+The break-even average is **4.90 minutes per call** at 100 calls. To keep 30% of the payment after voice costs, the usage budget is $34.30, or **3.43 minutes** on average. At eight minutes, the minimum price for a 30% margin would be $114.29 at unchanged usage.
+
+## Check a real plan
+
+1. Choose a closed billing month. Divide total billed minutes by the number of calls. If the provider rounds each call up, use the resulting billed minutes.
+2. Add up the variable costs you actually pay for telephony, speech recognition, the language model and voice generation. Divide by billed minutes. Count each cost once.
+3. Enter monthly revenue after refunds, other direct costs allocated to that customer, and the margin you want. The result excludes every expense you leave out.
+4. Check the busiest account and a typical account separately. A difference between the two can guide a discussion about included minutes or price tiers.
+
+For a flat fee P, fixed monthly cost F, call count N and rate R, the break-even duration is (P − F) / (N × R). Replace P with P × (1 − target margin) for a margin target. A negative budget means fixed costs already exceed the allowance. Dollar costs round up to cents and time ceilings round down to hundredths of a minute.
+
+For prepaid accounts with several subscriptions, [Vyldor’s local check](https://www.vyldor.com/check?from=voicegithub) compares payments with costs per customer in your browser. [How to set an AI budget](https://www.vyldor.com/customer-spend-limit?from=voicegithub) covers the tradeoff between limits and customer experience.
+
+## Run locally
+
+Download the source archive, extract it, and open index.html with calc.js and view.js alongside it. Run `node test.cjs` to check the examples and 10,000 budget and price combinations. No npm install is required.
+
+To suggest an improvement, open a GitHub issue with fictional values. Keep customer names, phone numbers, transcripts and keys private.
+
+Made by [Vyldor](https://www.vyldor.com/?from=voicegithub). MIT license.
