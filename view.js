@@ -2,9 +2,10 @@
 const el=id=>document.getElementById(id);
 const fields=['plan','calls','minutes','rate','fixed','margin'];
 const initial=Object.fromEntries(fields.map(k=>[k,el(k).value]));
-const usd=c=>(c<0?'−':'')+'$'+(Math.abs(c)/100).toFixed(2);
+const usd=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:el('currency').value}).format(c/100);
 const say=(key,value)=>{el(key).textContent=value;};
 function refresh(example=false){
+  compare();
   try{
     const p=voicePlan(Object.fromEntries(fields.map(k=>[k,el(k).value])));
     say('label',(example?'Example · ':'')+(p.left<0?'Loss per month':'Left per month'));
@@ -19,6 +20,7 @@ function refresh(example=false){
   }
 }
 function preset(minutes){
+  el('currency').value='USD';
   for(const key of fields)el(key).value=initial[key];
   el('minutes').value=minutes;
   refresh(true);
@@ -26,4 +28,36 @@ function preset(minutes){
 for(const k of fields)el(k).oninput=()=>refresh();
 el('short').onclick=()=>preset(2);
 el('long').onclick=()=>preset(8);
+function compare(){
+  const raw=el('accounts').value.trim();
+  el('list').replaceChildren();say('summary','');
+  if(!raw)return;
+  try{
+    if(raw.length>60000)throw Error('Use up to 1,000 accounts per comparison.');
+    const lines=raw.split(/\r?\n/);
+    if(lines.length>1000)throw Error('Use up to 1,000 accounts per comparison.');
+    const data=lines.map((l,i)=>{
+      try{
+        const pair=l.trim().split(/[,;\s]+/);
+        if(pair.length!==2 || !/^\d+$/.test(pair[0]) || !/^\d+(?:\.\d{1,2})?$/.test(pair[1]))throw Error();
+        const [calls,billed]=pair;
+        if(+billed>1440*Number(calls))throw Error();
+        const plan=voicePlan({...Object.fromEntries(fields.map(k=>[k,el(k).value])),calls,billed,minutes:0});
+        return {id:i+1,billed,...plan};
+      }catch{throw Error('Check row '+(i+1)+' and the plan settings. Use two numbers, for example 100 and 200, separated by a tab.');}
+    }).sort((a,b)=>a.left-b.left);
+    const loss=data.reduce((n,r)=>n+Math.max(0,-r.left),0);
+    const hurt=data.filter(r=>r.left<0).length;
+    say('summary',hurt?hurt+' of '+data.length+' below break-even. Combined shortfall on these rows: '+usd(loss)+'. Start with row '+data[0].id+'.':'All '+data.length+' cover the listed costs.');
+    const t=document.createElement('table');
+    for(const [i,row] of [['Row','Calls','Minutes','Cost of calls','Left'],...data.map(p=>[p.id,p.calls,p.billed,usd(p.spend),usd(p.left)])].entries()){
+      const tr=t.insertRow();for(const val of row){const cell=document.createElement(i?'td':'th');cell.textContent=val;tr.append(cell);}
+    }
+    el('list').append(t);
+  }catch(e){say('summary',e.message);}
+}
+el('currency').onchange=()=>refresh();
+el('accounts').oninput=compare;
+el('pair').onclick=()=>{el('accounts').value='100\t200\n100\t800';compare();};
+el('reset').onclick=()=>{el('accounts').value='';compare();};
 refresh(true);

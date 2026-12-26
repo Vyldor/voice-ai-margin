@@ -16,3 +16,6 @@ for(let j=1;j<=10000;j++){
  assert(p.required*(100-v.margin)>=p.spend*100 && (p.required-1)*(100-v.margin)<p.spend*100);
 }
 console.log('10,000 budget and price checks passed plus example and validation cases');
+assert.equal(plan({...sample,billed:800}).left,-3100);
+assert.equal(plan({...sample,billed:200.1}).spend,2001);
+assert.throws(()=>plan({...sample,billed:-4}));

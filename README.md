@@ -33,3 +33,7 @@ Download the source archive, extract it, and open index.html with calc.js and vi
 To suggest an improvement, open a GitHub issue with fictional values. Keep customer names, phone numbers, transcripts and keys private.
 
 Made by [Vyldor](https://www.vyldor.com/?from=voicegithub). MIT license.
+
+## Compare firms in one paste
+
+Choose USD, GBP, EUR or CZK as the display currency. Use the same currency across all fields. The selector only changes the symbol. In the account comparison, paste two spreadsheet columns, calls and billed minutes, without names. The calculator sorts accounts by the amount left and shows the original row numbers. It uses the same fixed costs, subscription and per-minute rate for every row. Compare one plan at a time.
