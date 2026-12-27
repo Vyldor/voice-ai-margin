@@ -4,6 +4,8 @@
 
 If you sell a voice receptionist by the call but pay your vendors by the minute, a call count alone cannot show whether a customer covers the bill. Use one month for one customer at a time. Enter only totals. The calculator runs in the browser.
 
+[Compare two fictional companies](https://vyldor.github.io/voice-ai-margin/#compare) · [Try a £49 monthly allowance](https://vyldor.github.io/voice-ai-margin/#uk) · [Download for offline use](https://github.com/Vyldor/voice-ai-margin/releases/download/v1.0.0/Vyldor-Voice-Margin.zip)
+
 ## Example for an AI receptionist
 
 Suppose a customer pays $49 a month for up to 100 calls. Assume a combined cost of $0.10 per billed minute and zero other expenses. The following figures are simulated.

@@ -19,8 +19,9 @@ function refresh(example=false){
     say('label',e.message);
   }
 }
-function preset(minutes){
-  el('currency').value='USD';
+function preset(minutes,unit="USD"){
+  el("accounts").value="";
+  el('currency').value=unit;
   for(const key of fields)el(key).value=initial[key];
   el('minutes').value=minutes;
   refresh(true);
@@ -60,4 +61,16 @@ el('currency').onchange=()=>refresh();
 el('accounts').oninput=compare;
 el('pair').onclick=()=>{el('accounts').value='100\t200\n100\t800';compare();};
 el('reset').onclick=()=>{el('accounts').value='';compare();};
-refresh(true);
+
+el('uk').onclick=()=>preset(2,'GBP');
+function openExample(){
+  if(location.hash==='#uk')el('uk').click();
+  else if(location.hash==='#compare'){
+    preset(2);
+    el('pair').click();
+    el('teams').scrollIntoView();
+  }else if(location.hash==='#long')el('long').click();
+  else refresh(true);
+}
+window.addEventListener('hashchange',openExample);
+openExample();

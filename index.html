@@ -2,6 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice AI margin calculator · How long can a call last? | Vyldor</title>
+<meta property="og:title" content="How many minutes can an AI receptionist afford on a flat plan?">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Compare short and long calls on a $49 plan. Enter a rate to see the break-even point and check several customer accounts locally.">
+<meta property="og:url" content="https://vyldor.github.io/voice-ai-margin/">
+<meta name="twitter:card" content="summary">
+<meta name="author" content="Vyldor">
 <meta name="description" content="Calculate break-even minutes per call and a sustainable flat price for a voice AI receptionist. Free local calculator. No login, upload or phone numbers.">
 <link rel="canonical" href="https://vyldor.github.io/voice-ai-margin/">
 <meta name="referrer" content="no-referrer">
@@ -37,7 +43,7 @@ td:last-child{font-weight:bold}
 <body><header><b>vyldor</b><a href="https://www.vyldor.com/sample?from=voicecalc">Try Vyldor on 100 sample customers ↗</a></header>
 <main><h1>How long can your calls last before you lose money?</h1>
 <p>For teams selling an AI receptionist at a monthly fee. Try two call lengths on the same plan or type your own rates. All calculations run in this tab.</p>
-<nav aria-label="Example scenarios"><button id="short">100 calls × 2 min</button><button id="long">100 calls × 8 min</button></nav>
+<nav aria-label="Example scenarios"><button id="short">100 calls × 2 min</button><button id="long">100 calls × 8 min</button><button id="uk">£49 plan · 100 calls</button></nav>
 <div class="cards"><section><h2>One customer, one month</h2>
 <label>Currency<select id="currency"><option>USD</option><option>GBP</option><option>EUR</option><option>CZK</option></select></label><label>Monthly payment<input inputmode="decimal" id="plan" value="49" autocomplete="off"></label>
 <label>Calls per month<input inputmode="numeric" id="calls" value="100" autocomplete="off"></label>
@@ -54,5 +60,7 @@ td:last-child{font-weight:bold}
 <nav><button id="pair">Compare two example firms</button><button id="reset">Clear rows</button></nav>
 <p id="summary" role="status"></p><div id="list"></div><small>Rows are sorted by lowest amount left. The review point assumes the same call count next month. Account totals replace the call count and average in the first panel.</small></section>
 <details><summary>How the calculation works</summary><p>Minutes × calls × cost per minute gives the variable bill, rounded up to the nearest cent. Subtract that bill and fixed costs from the subscription payment. Divide the remaining budget before usage by the rate and call count to find break-even average minutes. We round durations down to two decimals. For a target margin, divide total cost by one minus the margin and round up to cents.</p><small>These examples use an illustrative $0.10/min. Replace it with your actual blended cost. Include provider rounding in your average. Assumes fixed usage and a single currency per calculation, with no overage revenue. Usage changes and customer churn can change the outcome.</small></details>
+<details><summary>Can I share this comparison?</summary><p>Share the <a href="https://vyldor.github.io/voice-ai-margin/#compare">two example firms</a> or the <a href="https://vyldor.github.io/voice-ai-margin/#uk">£49 example</a>. Both open with fictional numbers. Your entries stay out of these links.</p>
+<small><a href="https://github.com/Vyldor/voice-ai-margin/releases/download/v1.0.0/Vyldor-Voice-Margin.zip">Download the offline version</a> · Extract the ZIP and open index.html.</small></details>
 </main><footer><a href="https://www.vyldor.com/check?from=voicecalc">Check your customer margins with Vyldor</a><a href="https://github.com/Vyldor/voice-ai-margin">Source &amp; examples</a></footer>
-<script src="calc.js?v=2"></script><script src="view.js?v=2"></script></body></html>
+<script src="calc.js?v=3"></script><script src="view.js?v=3"></script></body></html>
