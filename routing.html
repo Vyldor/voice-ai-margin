@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Vyldor · Routing check</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 22px 60px;max-width:760px;font:16px/1.5 system-ui;color:#151714}header,nav,.pair{display:flex;justify-content:space-between;align-items:center;gap:12px}header b{font-size:26px;letter-spacing:-1.6px}small,footer{color:#626660;font-size:14px}h1{font-size:clamp(35px,6vw,54px);line-height:1.04;letter-spacing:-.055em;margin:56px 0 16px}nav{justify-content:flex-start;flex-wrap:wrap;margin:24px 0}button,input{font:inherit;background:white;color:inherit;padding:10px 14px;border:1px solid #d5dad1;border-radius:22px;cursor:pointer}button[aria-pressed=true]{background:#171916;color:white}label{flex:1;font-size:14px;font-weight:550;min-width:0}input{display:block;width:100%;margin-top:7px;cursor:text;border-radius:12px;font-size:22px}section{margin:24px 0;background:#f3f5f0;padding:24px;border-radius:22px}h2{font-size:clamp(28px,5vw,41px);letter-spacing:-.04em;line-height:1.15;margin:10px 0;overflow-wrap:anywhere}p{margin:12px 0}details{margin-top:20px}summary{cursor:pointer}details label{display:block;margin:10px 0}a{color:inherit;text-underline-offset:3px}footer{margin-top:30px}#state{font-size:13px;font-weight:600}#state:before{content:'';display:inline-block;background:#9bd44c;border-radius:50%;width:9px;height:9px;margin-right:6px} @media(max-width:480px){.pair{display:block}label{display:block;margin:12px 0}button{font-size:14px;padding:8px 11px}nav{gap:6px}}
+</style>
+<header><b>vyldor</b><small>Private · Runs offline</small></header>
+<h1>When does the cheaper<br>route cost more?</h1>
+<p>Compare going straight to a full model with trying a cheaper step first. Count all billed retries and fallbacks for the same set of jobs.</p>
+<nav><button id="support">Translation first</button><button id="retry">Retry loop</button><button id="custom">My numbers</button></nav>
+<div class="pair"><label>Jobs to handle<input id="jobs" inputmode="numeric"></label><label>Full calls after the cheap step<input id="full" inputmode="numeric"></label></div>
+<details id="rates"><summary>Change rates and retry counts</summary>
+<div class="pair"><label>Cheap step ($ per call)<input id="cheap" inputmode="decimal"></label><label>Full model ($ per call)<input id="rate" inputmode="decimal"></label></div>
+<div class="pair"><label>Total cheap calls, including retries<input id="attempts" inputmode="numeric" placeholder="One per job"></label><label>Extra handling cost ($ total)<input id="other" inputmode="decimal" placeholder="0"></label></div>
+</details>
+<section aria-live="polite"><div id="state"></div><h2 id="amount"></h2><p id="compare"></p><small id="limit"></small></section>
+<p id="assumptions"></p>
+<small>Baseline assumes one full call per job. Include added human time in extra costs. Compare equivalent outcomes and resolution times before switching. A lower projected bill alone does not establish that service quality held up.</small>
+<footer><a id="reply" href="mailto:hello@vyldor.com?subject=Routing%20check%20feedback">Tell us what was missing</a> · No need to share logs, figures or customer details. Your inputs stay on this device.<p><a href="quick.html">Check one customer’s margin →</a></p></footer>
+<script>
+const $=id=>document.getElementById(id);
+const keys=['jobs','full','cheap','rate','attempts','other'];
+function calc(j,f,c,r,a,o){
+ const count=x=>{if(!/^\d{1,9}$/.test(x))throw Error('Use whole counts up to 999,999,999.');return BigInt(x)};
+ const cash=x=>{if(!/^\d{1,8}(\.\d{1,8})?$/.test(x))throw Error('Use dollar amounts with up to eight decimal places.');const [w,d='']=x.split('.');return BigInt(w+d.padEnd(8,'0'))};
+ const n=count(j),m=count(f),calls=count(a||j),low=cash(c),high=cash(r),extra=cash(o||'0');
+ if(n===0n||high===0n||calls<n)throw Error('Enter at least one job, one cheap call per job and a positive full rate.');
+ const base=n*high,fixed=calls*low+extra,actual=fixed+m*high;
+ return {base,actual,diff:base-actual,max:fixed>=base?null:(base-fixed-1n)/high};
+}
+function dollars(x){
+ const y=x<0n?-x:x;
+ return '$'+(y/100000000n).toLocaleString('en-US')+'.'+String(y%100000000n).padStart(8,'0').replace(/(\d\d)0+$/,'$1');
+}
+function render(mode){
+ for(const id of ['support','retry','custom'])$(id).setAttribute('aria-pressed',String(mode===id));
+ $('state').textContent=mode==='custom'?'Custom scenario':'Illustrative example';
+ $('reply').href='mailto:hello@vyldor.com?subject=Routing%20check%20feedback&body=I%20tried%20'+(mode==='custom'?'custom%20inputs':'an%20example')+'.%20What%20was%20missing%3A%20';
+ for(const id of ['compare','limit','assumptions'])$(id).textContent='';
+ try{
+ const args=keys.map(k=>$(k).value.trim()),v=calc(...args);
+ $('amount').textContent=v.diff===0n?'Same cost':dollars(v.diff)+(v.diff>0n?' less with the cheap step':' more with the cheap step');
+ $('compare').textContent=dollars(v.base)+' direct vs '+dollars(v.actual)+' with the extra step.';
+ $('limit').textContent=v.max===null?'Even zero follow-up calls would not save money.':'To save money, keep full follow-up calls at '+v.max.toLocaleString('en-US')+' or fewer, including retries.';
+ $('assumptions').textContent=(args[4]||args[0])+' cheap calls at $'+args[2]+' each. Full calls cost $'+args[3]+' each. Extra cost $'+(args[5]||'0')+'.';
+ }catch(e){$('amount').textContent=e.message}
+}
+function select(mode){
+ const values=mode==='custom'?['','','','','','']:mode==='support'?['1000','700','0.002','0.02','','']:['1000','900','0.002','0.02','1400',''];
+ keys.forEach((key,i)=>$(key).value=values[i]);
+ $('rates').open=mode==='custom';render(mode);
+ if(mode==='custom')$('jobs').focus();
+}
+for(const id of ['support','retry','custom'])$(id).onclick=()=>select(id);
+for(const key of keys)$(key).oninput=()=>render('custom');
+select(location.hash==='#retry'?'retry':'support');
+</script></html>
