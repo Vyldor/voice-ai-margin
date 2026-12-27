@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Vyldor · One customer</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 22px 60px;max-width:760px;font:16px/1.5 system-ui;color:#151714}header,nav,.pair{display:flex;justify-content:space-between;align-items:center;gap:12px}header b{font-size:26px;letter-spacing:-1.6px}small,footer{color:#626660;font-size:14px}h1{font-size:clamp(35px,6vw,54px);line-height:1.04;letter-spacing:-.055em;margin:56px 0 16px}nav{justify-content:flex-start;flex-wrap:wrap;margin:24px 0}button,input{font:inherit;background:white;color:inherit;padding:10px 14px;border:1px solid #d5dad1;border-radius:22px;cursor:pointer}button[aria-pressed=true]{background:#171916;color:white}label{flex:1;font-size:14px;font-weight:550;min-width:0}input{display:block;width:100%;margin-top:7px;cursor:text;border-radius:12px;font-size:22px}section{margin:24px 0;background:#f3f5f0;padding:24px;border-radius:22px}h2{font-size:clamp(28px,5vw,41px);letter-spacing:-.04em;line-height:1.15;margin:10px 0;overflow-wrap:anywhere}p{margin:12px 0}details{margin-top:20px}summary{cursor:pointer}details label{display:block;margin:10px 0}a{color:inherit;text-underline-offset:3px}footer{margin-top:30px}#state{font-size:13px;font-weight:600}#state:before{content:'';display:inline-block;background:#9bd44c;border-radius:50%;width:9px;height:9px;margin-right:6px} @media(max-width:480px){.pair{display:block}label{display:block;margin:12px 0}button{font-size:14px;padding:8px 11px}nav{gap:6px}}
+</style>
+<header><b>vyldor</b><small>Private · Runs offline</small></header>
+<h1>Does this customer<br>cover their AI bill?</h1>
+<p>Compare one customer's payment and AI costs for the same month in USD.</p>
+<nav><button id="a">Typical usage</button><button id="b">Heavy usage</button><button id="c">My numbers</button></nav>
+<div class="pair"><label>Payment after refunds ($)<input inputmode="decimal" autocomplete="off" id="price" placeholder="0.00"></label><label>AI cost for this customer ($)<input inputmode="decimal" autocomplete="off" id="cost" placeholder="0.00"></label></div>
+<details><summary>Other direct costs and target margin</summary><div class="pair"><label>Other costs ($)<input id="extra" inputmode="decimal" value="0"></label><label>Target margin (%)<input id="target" inputmode="numeric" value="30"></label></div></details>
+<section aria-live="polite"><div id="state"></div><h2 id="amount"></h2><p id="decision"></p><small id="budget"></small></section>
+<small>Only the costs you enter are included. Prices assume usage stays the same. No limits or charges are applied.</small>
+<p><a href="https://www.vyldor.com/sample?from=quick">See the same check across 100 example customers →</a></p><footer>Did this change a decision? <a href="mailto:hello@vyldor.com?subject=One%20customer%20feedback&amp;body=I%20tried%20the%20example%20or%20my%20own%20month%20%28pick%20one%29%3A%20%0AWhat%20was%20useful%20or%20confusing%3A%20">Share honest feedback</a>. Leave out customer details. Your numbers stay here.</footer>
+<script>
+const $=id=>document.getElementById(id);
+function assess(p,c,e,t){
+ if(![p,c,e].every(x=>/^\d{1,8}(\.\d{1,2})?$/.test(x))||!/^\d{1,2}$/.test(t))return null;
+ const [price,cost,extra]=[p,c,e].map(x=>Math.round(Number(x)*100));
+ const available=Math.floor(price*(100-Number(t))/100)-extra;
+ return {left:price-cost-extra,available,cut:cost-available,min:Math.ceil((cost+extra)*100/(100-t))};
+}
+const money=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+function render(mode){
+ for(const id of ['a','b','c'])$(id).setAttribute('aria-pressed',String(id===mode));
+ $('state').textContent=mode==='c'?'Custom check':'Illustrative example';
+ const r=assess(...['price','cost','extra','target'].map(k=>$(k).value.trim()));
+ $('amount').textContent=!r?'Enter the monthly amounts':r.left===0?'Break-even':money(Math.abs(r.left))+(r.left<0?' loss this month':' left this month');
+ $('decision').textContent=!r?'Use positive amounts or zero, up to two decimals, and a whole target from 0 to 99%.':r.cut<=0?'You meet the target. No price change needed at this usage.':r.available<0?'Even free AI would miss your target. Review other costs or charge at least '+money(r.min)+'.':'For a '+$('target').value+'% margin, cut AI costs by '+money(r.cut)+' or charge at least '+money(r.min)+' per month.';
+ $('budget').textContent=r&&r.available>=0?'AI budget at a '+$('target').value+'% margin · '+money(r.available):'';
+}
+function preset(mode){
+ $('price').value=mode==='c'?'':'49';$('cost').value=mode==='c'?'':mode==='b'?'80':'20';
+ $('extra').value='0';$('target').value='30';render(mode);if(mode==='c')$('price').focus();
+}
+for(const id of ['a','b','c'])$(id).onclick=()=>preset(id);
+for(const id of ['price','cost','extra','target'])$(id).oninput=()=>render('c');
+preset('a');
+</script></html>

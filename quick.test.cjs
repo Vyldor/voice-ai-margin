@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('quick.html','utf8'),d={};
+const run=vm.createContext({document:{getElementById:id=>{assert(html.includes('id="'+id+'"'));return d[id]??={setAttribute(){},focus(){}}}}});
+vm.runInContext(html.split('<script>')[1].split('</script>')[0],run);
+assert.match(d.amount.textContent,/29.00 left/);
+d.b.onclick();assert.match(d.decision.textContent,/114.29/);
+d.c.onclick();assert.match(d.amount.textContent,/Enter/);
+for (const v of ['-2','0.001','1e2','','NaN'])assert.equal(run.assess('100',v,'0','30'),null);
+assert.equal(run.assess('10','7','0','30').cut,0);
+assert.equal(run.assess('10','7','0','100'),null);
+assert.equal(run.assess('10','7.01','0','30').min,1002);
