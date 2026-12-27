@@ -74,3 +74,11 @@ function openExample(){
 }
 window.addEventListener('hashchange',openExample);
 openExample();
+
+// Attribute only the public link source. Exclude every input, row and URL fragment.
+const channel=new URLSearchParams(location.search).get('from');
+const approvedSources=['bluesky','mastodon','nio','voicegithub','voicecalc','indiehackers','githubprofile'];
+if(approvedSources.includes(channel)){
+  const contact=el('pilot');
+  contact.href=contact.href.replace('Voice%20pilot%20request','Voice%20pilot%20request%20%28'+channel+'%29');
+}
