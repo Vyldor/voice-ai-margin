@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Vyldor · Scene replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 22px 60px;max-width:760px;font:16px/1.5 system-ui;color:#151714}header,nav,.pair{display:flex;justify-content:space-between;align-items:center;gap:12px}header b{font-size:26px;letter-spacing:-1.6px}small,footer{color:#626660;font-size:14px}h1{font-size:clamp(35px,6vw,54px);line-height:1.04;letter-spacing:-.055em;margin:56px 0 16px}nav{justify-content:flex-start;flex-wrap:wrap;margin:24px 0}button,input{font:inherit;background:white;color:inherit;padding:10px 14px;border:1px solid #d5dad1;border-radius:22px;cursor:pointer}button[aria-pressed=true]{background:#171916;color:white}label{flex:1;font-size:14px;font-weight:550;min-width:0}input{display:block;width:100%;margin-top:7px;cursor:text;border-radius:12px;font-size:22px}section{margin:24px 0;background:#f3f5f0;padding:24px;border-radius:22px}h2{font-size:clamp(28px,5vw,41px);letter-spacing:-.04em;line-height:1.15;margin:10px 0;overflow-wrap:anywhere}p{margin:12px 0}details{margin-top:20px}summary{cursor:pointer}details label{display:block;margin:10px 0}a{color:inherit;text-underline-offset:3px}footer{margin-top:30px}#state{font-size:13px;font-weight:600}#state:before{content:'';display:inline-block;background:#9bd44c;border-radius:50%;width:9px;height:9px;margin-right:6px} @media(max-width:480px){.pair{display:block}label{display:block;margin:12px 0}button{font-size:14px;padding:8px 11px}nav{gap:6px}}
+</style>
+<header><b>vyldor</b><small>Private · Runs offline</small></header>
+<style>h1{margin-top:32px}.pair{margin:12px 0}article{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;align-items:center;font-size:14px;padding:13px 0;border-bottom:1px solid #dfe3dd;gap:6px;overflow-wrap:anywhere}article span{text-align:right;font-variant-numeric:tabular-nums}article:last-child{border:0}section{padding:18px}summary{font-weight:550}#table{margin-top:16px}input{font-size:18px} @media(max-width:500px){article{font-size:12px}section{padding:12px}.pair{display:flex;align-items:flex-end}label{margin:4px 0}input{padding:9px}}</style>
+<h1>How much of a scene<br>does a free trial finish?</h1>
+<p>Compare the same storyboard with perfect first drafts, a limited trial and enough credits to finish every redraw.</p>
+<div class="pair"><label>Trial credits<input id="cap" value="20"></label><label>Credits per render<input id="rate" value="3"></label><label>Setup credits<input id="setup" value="4"></label></div>
+<label>Redraws needed per shot, in order<input id="shots" value="0 2 0 2 0" maxlength="160" autocomplete="off"></label>
+<small>One number per shot. A zero means the first draft worked. Try changing a 2 to a 1.</small>
+<div class="pair"><label>Setup cost to you ($)<input inputmode="decimal" id="start" placeholder="Optional"></label><label>Your cost per render ($)<input inputmode="decimal" id="unit" placeholder="Optional"></label></div>
+<section aria-live="polite"><div id="state"></div><h2 id="amount"></h2><p id="decision"></p><div id="table"></div><p id="spend"></p><small id="foot"></small></section>
+<details><summary>What the comparison assumes</summary><p>The first pass draws each shot once. Remaining credits go to redraws, one pass across unfinished shots at a time, in order. A shot becomes usable only after its last required attempt. Setup is charged once per scenario. The first and last scenarios are uncapped benchmarks. A single quality and rate apply to all attempts. Other limits, abandoned scenes, refunds and unlisted costs are excluded.</p><p>No images or scripts are needed. The starting values are illustrative. Adjust them for your own workload. Changing the allowance here does not change your product.</p></details>
+<footer><a href="mailto:hello@vyldor.com?subject=Scene%20replay%20feedback&amp;body=I%20tested%20an%20example%20or%20my%20own%20scene%20%28pick%20one%29%3A%20%0AThe%20first%20thing%20I%20would%20change%3A%20">What did the replay miss?</a> Your figures stay here. No names, prices or scripts needed in your reply.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['cap','rate','setup','shots','start','unit'];
+function simulate(cap,rate,setup,shots,start,unit){
+ const int=x=>{if(!/^\d{1,5}$/.test(x))throw Error('Use whole credits from 0 to 99,999.');return Number(x)};
+ const cost=x=>{if(!/^\d{1,5}(\.\d{1,8})?$/.test(x))throw Error('Use positive costs or zero with up to 8 decimals.');const [w,d='']=x.split('.');return Number(w+d.padEnd(8,'0'))};
+ const [c,r,s]=[cap,rate,setup].map(int);
+ const a=shots.split(/[ ,]+/).map(int), n=a.length;
+ if(!r||n>40||a.some(x=>x>20))throw Error('Use a positive render price and 1–40 shots with 0–20 redraws each.');
+ const chosen=start!==''&&unit!=='', base=start===''?0:cost(start), price=unit===''?0:cost(unit);
+ if(c<s)throw Error('The trial cannot cover setup. No frames can be drawn.');
+ const total=n+a.reduce((v,x)=>v+x,0), max=Math.floor((c-s)/r);
+ function run(limit){
+ let tries=0,usable=0;
+ for(let pass=0;pass<=Math.max(...a);pass++)for(const required of a){
+ if(required<pass)continue;
+ if(tries===limit)return {tries,usable};
+ tries++;if(required===pass)usable++;
+ }
+ return {tries,usable};
+ }
+ const now=run(max),need=s+r*total;
+ let next=now.tries;
+ while(next<total&&run(next).usable===now.usable)next++;
+ const rows=[{tries:n,usable:n},now,run(total)].map(x=>({...x,credits:s+r*x.tries,usd:chosen?base+x.tries*price:null}));
+ return {n,now,rows,need,gap:Math.max(0,need-c),next:Math.max(0,s+r*next-c),partial:(start==='')!==(unit==='')};
+}
+function dollars(x){return '$'+(x/1e8).toFixed(8).replace(/(\d\d)0+$/,'$1')}
+function draw(custom){
+ $('table').replaceChildren();for(const id of ['decision','spend','foot'])$(id).textContent='';
+ $('state').textContent=custom?'Custom scenario':'Illustrative example';
+ try{
+ const t=simulate(...ids.map(id=>$(id).value.trim()));
+ $('amount').textContent=t.now.usable+' of '+t.n+' usable shots in the trial';
+ $('decision').textContent=t.gap?'The next usable shot needs '+t.next+' more credits. Finishing the scene needs '+t.gap+' more ('+t.need+' total).':'The whole scene fits this allowance.';
+ for(const values of [['Scenario','Usable','Credits','App cost'],...t.rows.map((v,i)=>[['First try','Trial','All redraws'][i],v.usable,v.credits,v.usd===null?'—':dollars(v.usd)])]){
+ const row=document.createElement('article');
+ values.forEach((v,i)=>{const item=document.createElement(i?'span':'b');item.textContent=v;row.append(item)});$('table').append(row)}
+ const [first,trial,all]=t.rows;
+ $('spend').textContent=trial.usd===null?'Enter both dollar costs above to see your bill for each run.':'Finishing every redraw costs '+dollars(all.usd-trial.usd)+' more than the capped run.'+(trial.usable?' Trial cost per usable shot ≈ '+dollars(trial.usd/trial.usable)+'.':' No usable shots in the trial.');
+ $('foot').textContent='Render attempts: '+t.rows.map(x=>x.tries).join(' / ')+'. Credit prices and your provider charges are separate.';
+ }catch(e){$('amount').textContent=e.message}
+}
+for(const id of ids)$(id).oninput=()=>draw(true);
+draw(false);
+</script></html>
