@@ -9,3 +9,10 @@ assert.throws(()=>ctx.simulate('2','3','4','1','',''));
 assert.throws(()=>ctx.simulate('20','0','4','1','',''));
 assert.equal(ctx.simulate('20','3','4','1','','').rows[0].usd,null);
 console.log('Scene checks passed');
+assert.equal(ctx.simulate('25','3','4','0 2 0 2 0','','').focus,4);
+assert.equal(ctx.simulate('25','3','4','0 4 0 1 0','','').focus,3);
+assert.equal(ctx.simulate('25','3','4','0 4 0 1 0','','').now.usable,4);
+for(let cap=4;cap<50;cap++){
+ const t=ctx.simulate(String(cap),'3','4','0 2 0 2 0','','');
+ assert(t.focus<=5&&t.rows[1].credits<=cap);
+}

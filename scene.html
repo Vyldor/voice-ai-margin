@@ -10,8 +10,8 @@
 <label>Redraws needed per shot, in order<input id="shots" value="0 2 0 2 0" maxlength="160" autocomplete="off"></label>
 <small>One number per shot. A zero means the first draft worked. Try changing a 2 to a 1.</small>
 <div class="pair"><label>Setup cost to you ($)<input inputmode="decimal" id="start" placeholder="Optional"></label><label>Your cost per render ($)<input inputmode="decimal" id="unit" placeholder="Optional"></label></div>
-<section aria-live="polite"><div id="state"></div><h2 id="amount"></h2><p id="decision"></p><div id="table"></div><p id="spend"></p><small id="foot"></small></section>
-<details><summary>What the comparison assumes</summary><p>The first pass draws each shot once. Remaining credits go to redraws, one pass across unfinished shots at a time, in order. A shot becomes usable only after its last required attempt. Setup is charged once per scenario. The first and last scenarios are uncapped benchmarks. A single quality and rate apply to all attempts. Other limits, abandoned scenes, refunds and unlisted costs are excluded.</p><p>No images or scripts are needed. The starting values are illustrative. Adjust them for your own workload. Changing the allowance here does not change your product.</p></details>
+<section aria-live="polite"><div id="state"></div><h2 id="amount"></h2><p id="decision"></p><div id="table"></div><p id="order"></p><p id="spend"></p><small id="foot"></small></section>
+<details><summary>What the comparison assumes</summary><p>The first pass draws each shot once. In the table, remaining credits go to redraws, one pass across unfinished shots at a time, in order. A shot becomes usable only after its last required attempt. Setup is charged once per scenario. The first and last scenarios are uncapped benchmarks. A single quality and rate apply to all attempts. Other limits, abandoned scenes, refunds and unlisted costs are excluded.</p><p>No images or scripts are needed. The starting values are illustrative. Adjust them for your own workload. Changing the allowance here does not change your product.</p></details>
 <footer><a href="mailto:hello@vyldor.com?subject=Scene%20replay%20feedback&amp;body=I%20tested%20an%20example%20or%20my%20own%20scene%20%28pick%20one%29%3A%20%0AThe%20first%20thing%20I%20would%20change%3A%20">What did the replay miss?</a> Your figures stay here. No names, prices or scripts needed in your reply.</footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -38,11 +38,17 @@ function simulate(cap,rate,setup,shots,start,unit){
  let next=now.tries;
  while(next<total&&run(next).usable===now.usable)next++;
  const rows=[{tries:n,usable:n},now,run(total)].map(x=>({...x,credits:s+r*x.tries,usd:chosen?base+x.tries*price:null}));
- return {n,now,rows,need,gap:Math.max(0,need-c),next:Math.max(0,s+r*next-c),partial:(start==='')!==(unit==='')};
+ let balance=Math.max(0,max-n),focus=a.slice(0,max).filter(x=>x===0).length;
+ if(max>=n)for(const redraws of a){
+ if(!redraws)continue;
+ if(balance<redraws)break;
+ focus++;balance-=redraws;
+ }
+ return {focus,n,now,rows,need,gap:Math.max(0,need-c),next:Math.max(0,s+r*next-c),partial:(start==='')!==(unit==='')};
 }
 function dollars(x){return '$'+(x/1e8).toFixed(8).replace(/(\d\d)0+$/,'$1')}
 function draw(custom){
- $('table').replaceChildren();for(const id of ['decision','spend','foot'])$(id).textContent='';
+ $('table').replaceChildren();for(const id of ['decision','order','spend','foot'])$(id).textContent='';
  $('state').textContent=custom?'Custom scenario':'Illustrative example';
  try{
  const t=simulate(...ids.map(id=>$(id).value.trim()));
@@ -51,6 +57,7 @@ function draw(custom){
  for(const values of [['Scenario','Usable','Credits','App cost'],...t.rows.map((v,i)=>[['First try','Trial','All redraws'][i],v.usable,v.credits,v.usd===null?'—':dollars(v.usd)])]){
  const row=document.createElement('article');
  values.forEach((v,i)=>{const item=document.createElement(i?'span':'b');item.textContent=v;row.append(item)});$('table').append(row)}
+ $('order').textContent='Same trial budget, different order: '+t.now.usable+' usable with one redraw per unfinished shot per round, '+t.focus+' if you finish each shot before moving on after the first pass.';
  const [first,trial,all]=t.rows;
  $('spend').textContent=trial.usd===null?'Enter both dollar costs above to see your bill for each run.':'Finishing every redraw costs '+dollars(all.usd-trial.usd)+' more than the capped run.'+(trial.usable?' Trial cost per usable shot ≈ '+dollars(trial.usd/trial.usable)+'.':' No usable shots in the trial.');
  $('foot').textContent='Render attempts: '+t.rows.map(x=>x.tries).join(' / ')+'. Credit prices and your provider charges are separate.';
