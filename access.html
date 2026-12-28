@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Vyldor · After the refund</title>
+<style>
+*{box-sizing:border-box}body{max-width:760px;margin:auto;padding:28px 22px 60px;font:16px/1.5 system-ui;color:#171915}
+header,article{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header b{font-size:27px;letter-spacing:-1.6px}small,footer,p{color:#60645d}h1{font-size:clamp(38px,7vw,64px);line-height:1.04;letter-spacing:-.06em;margin:10vh 0 20px}
+p{max-width:550px}button{font:inherit;font-weight:550;padding:14px 23px;border-radius:32px;background:#171915;color:white;border:0;cursor:pointer;margin:8px 0}
+section{margin:30px 0 16px;padding:24px;background:#f4f6f1;border-radius:22px}
+h2{font-size:38px;letter-spacing:-.055em;line-height:1.1;margin:8px 0 22px}
+article{border-top:1px solid #dfe3db;padding:16px 0}article small{display:block}
+strong{font-variant-numeric:tabular-nums;white-space:nowrap}footer{margin-top:42px;font-size:14px}a{color:inherit;text-underline-offset:4px}summary{cursor:pointer}footer a{display:inline-block;margin:12px 12px 0 0}
+</style>
+<header><b>vyldor</b><small>Access check &nbsp; / &nbsp; Interactive demo</small></header>
+<main><h1>Refund issued.<br>Still paying for AI?</h1>
+<p>Find AI requests that kept costing you money after a full refund ended access. Try it with three fictional accounts.</p>
+<div aria-live="polite" id="report"></div>
+<button id="go">Check sample accounts →</button></main>
+<footer><details><summary>How does this work with my data?</summary>
+<p>The local monitor needs a one-time setup by someone who knows your billing rules. It matches confirmed gaps in access rights to actual AI costs by account, product and time. A refund alone is insufficient. The monitor reads SQLite and never changes access or billing.</p></details>
+<a href="https://github.com/Vyldor/voice-ai-margin/blob/main/ACCESS.md">Set up the local monitor</a>
+<a href="mailto:hello@vyldor.com?subject=Vyldor%20access%20check%20pilot&amp;body=Our%20billing%20system%20is%20___%20and%20our%20AI%20provider%20is%20___.%20The%20hardest%20part%20is%20___.">Request a pilot by email</a>
+<p>Please leave out customer data and keys.</p></footer>
+<script src="access.js"></script>
+<script>
+const button=document.getElementById('go'),report=document.getElementById('report');
+const gaps=['North','Lake','Pine'].map(account=>({account,product:'Voice',since:3600,until:null}));
+const usage=[[0,600,900],[0,4200,1250],[0,8400,1430],[1,6000,810],[2,7500,380],[0,90000,0],[1,99000,410]].map(([i,at,cents],n)=>({...gaps[i],event:'r'+n,at,outcome:cents?'served':'denied',usd_micro:cents*10000}));
+const money=x=>'$'+(x/1e6).toFixed(2);
+let next=false;
+button.onclick=()=>{
+ const start=next?86400:0;
+ const r=inspectAccess({start,end:start+86400,gaps,usage});
+ const rows=r.cases.map(g=>'<article><div><b>'+g.account+' · '+g.product+'</b><small>'+(g.cost?(next?'Still running. Check the voice worker.':g.calls+' paid AI job'+(g.calls===1?'':'s')+' after access ended'):g.blocked?'One request denied. No cost recorded.':'No attempts. The fix is unverified.')+'</small></div><strong>'+money(g.cost)+'</strong></article>').join('');
+ report.innerHTML='<section><small>Sample · '+(next?'Next 24 hours':'Day 1')+'</small><h2>'+money(r.total)+' in AI costs</h2>'+rows+'</section><p>'+(next?'Lake still needs attention. Lower spend alone cannot prove savings.':'Check that background jobs stop when access ends. Now see what happened after a sample fix.')+'</p>';
+ button.textContent=next?'Replay day one':'Check the next 24 hours →';next=!next;
+};
+</script></html>

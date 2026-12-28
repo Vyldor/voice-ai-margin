@@ -47,3 +47,5 @@ Choose USD, GBP, EUR or CZK as the display currency. Use the same currency acros
 For an AI receptionist, pick one recent billing month, use a single plan, and run the two-column comparison locally. If you have a question about a plan, [ask about a voice pilot](mailto:hello@vyldor.com?subject=Voice%20pilot%20request%20%28GitHub%29) with a fictional example. Mention whether you are considering a duration allowance, new pricing, or a usage alert.
 
 [Vyldor's interactive customer example](https://www.vyldor.com/sample?from=voicegithub) is available without a login. You can switch between changing the price for everyone and charging for excess usage. Please keep private customer data out of public issues.
+
+[Check AI spend after refunds](https://vyldor.github.io/voice-ai-margin/access.html) · [Local read-only monitor](ACCESS.md)
