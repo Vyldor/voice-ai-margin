@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Vyldor · Voice cost changes</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 22px 60px;max-width:760px;font:16px/1.5 system-ui;color:#151714}header,nav,.pair{display:flex;justify-content:space-between;align-items:center;gap:12px}header b{font-size:26px;letter-spacing:-1.6px}small,footer{color:#626660;font-size:14px}h1{font-size:clamp(35px,6vw,54px);line-height:1.04;letter-spacing:-.055em;margin:56px 0 16px}nav{justify-content:flex-start;flex-wrap:wrap;margin:24px 0}button,input{font:inherit;background:white;color:inherit;padding:10px 14px;border:1px solid #d5dad1;border-radius:22px;cursor:pointer}button[aria-pressed=true]{background:#171916;color:white}label{flex:1;font-size:14px;font-weight:550;min-width:0}input{display:block;width:100%;margin-top:7px;cursor:text;border-radius:12px;font-size:22px}section{margin:24px 0;background:#f3f5f0;padding:24px;border-radius:22px}h2{font-size:clamp(28px,5vw,41px);letter-spacing:-.04em;line-height:1.15;margin:10px 0;overflow-wrap:anywhere}p{margin:12px 0}details{margin-top:20px}summary{cursor:pointer}details label{display:block;margin:10px 0}a{color:inherit;text-underline-offset:3px}footer{margin-top:30px}#state{font-size:13px;font-weight:600}#state:before{content:'';display:inline-block;background:#9bd44c;border-radius:50%;width:9px;height:9px;margin-right:6px} @media(max-width:480px){.pair{display:block}label{display:block;margin:12px 0}button{font-size:14px;padding:8px 11px}nav{gap:6px}}
+</style>
+<header><b>vyldor</b><small>Private · Runs offline</small></header>
+<main>
+<h1>Why did call costs rise?</h1>
+<p>Compare two equal periods for one voice agent. Include the same charges in both. No uploads or account needed.</p>
+<nav><button id="sample" aria-pressed="true">Example</button><button id="own" aria-pressed="false">Use my numbers</button></nav>
+<div class="pair"><label>Earlier calls<input id="a" inputmode="numeric" value="100"></label><label>Earlier cost ($)<input id="b" inputmode="decimal" value="20"></label></div>
+<div class="pair"><label>Recent calls<input id="c" inputmode="numeric" value="80"></label><label>Recent cost ($)<input id="d" inputmode="decimal" value="32"></label></div>
+<section aria-live="polite">
+<small id="scope">Fictional example</small>
+<h2 id="diff"></h2>
+<p id="volume"></p><p id="unit"></p><b id="action"></b>
+</section>
+<details><summary>How the two effects add up</summary><p>First price the change in call count at the earlier average cost. Then price the recent calls at the difference between average costs. We round the first effect to cents and assign the remainder to the second.</p><p>This explains the arithmetic. Call length, provider rates, retries or a different mix of callers can all change the average. Compare completed periods with settled charges.</p></details>
+<p><a href="https://github.com/Vyldor/ai-usage-cap-replay/blob/v0.7.0/VAPI.md">Automate this for Vapi</a> · <a href="forecast.html">Check a budget</a></p>
+<footer><a id="feedback">Tell us if it helped</a> · Your numbers stay in this browser.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let own=false;
+const fmt=n=>(n<0n?'−':n>0n?'+':'')+'$'+(n<0n?-n/100n:n/100n).toLocaleString('en-US')+'.'+String((n<0n?-n:n)%100n).padStart(2,'0');
+function draw(){
+ const [a,b,c,d]=[...'abcd'].map(id=>el(id).value.trim().replace(',','.'));
+ el('scope').textContent=own?'Your comparison':'Example periods';
+ el('feedback').href='mailto:hello@vyldor.com?subject=Voice%20cost%20check&body='+encodeURIComponent((own?'Data used (real or sample): ':'Example. ')+'\nDid the breakdown match your experience? \nWhat should we improve? ');
+ for(let id of ['volume','unit','action'])el(id).textContent='';
+ if(![a,c].every(x=>/^[1-9][0-9]{0,8}$/.test(x))||![b,d].every(x=>/^[0-9]{1,9}([.][0-9]{1,2})?$/.test(x))){
+   el('diff').textContent='Enter both call counts above zero and both costs in USD.';return;
+ }
+ const [old,now]=[a,c].map(BigInt),[before,after]=[b,d].map(x=>BigInt(Math.round(Number(x)*100)));
+ const delta=after-before,raw=(now-old)*before,vol=(raw+(raw<0n?-1n:1n)*(old/2n))/old,rate=delta-vol;
+ el('diff').textContent=fmt(delta)+' in total';
+ el('volume').textContent=fmt(vol)+' from call volume';
+ el('unit').textContent=fmt(rate)+' from average cost per call';
+ el('action').textContent=rate>0n&&rate>=vol?'Check call duration and provider mix first.':vol>0n?'Check campaign traffic and retries first.':'Neither factor increased spend at cent precision.';
+}
+function mode(useOwn){
+ own=useOwn;
+ el('sample').setAttribute('aria-pressed',String(!own));el('own').setAttribute('aria-pressed',String(own));
+ [...'abcd'].forEach((id,i)=>el(id).value=own?'':['100','20','80','32'][i]);draw();if(own)el('a').focus();
+}
+for(let id of 'abcd')el(id).oninput=draw;
+el('own').onclick=()=>mode(true);el('sample').onclick=()=>mode(false);mode(false);
+</script></html>
