@@ -86,7 +86,9 @@ openExample();
 // Attribute only the public link source. Exclude every input, row and URL fragment.
 const channel=new URLSearchParams(location.search).get('from');
 const approvedSources=['bluesky','mastodon','nio','voicegithub','voicecalc','indiehackers','githubprofile'];
-if(approvedSources.includes(channel)){
+if(approvedSources.includes(channel)&&new URLSearchParams(location.search).getAll('from').length===1){
+  el('toQuick').href='quick.html?from='+channel;
+  el('toRecovery').href='recovery.html?from='+channel;
   const contact=el('pilot');
   contact.href=contact.href.replace('Voice%20pilot%20request','Voice%20pilot%20request%20%28'+channel+'%29');
 }

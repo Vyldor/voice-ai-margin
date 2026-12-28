@@ -43,4 +43,13 @@ function fill(values){entered.clear();keys.forEach((k,i)=>$(k).value=values[i]||
 $('sample').onclick=()=>fill(['725','500','100','20','25']);
 $('own').onclick=()=>{fill([]);$('used').focus()};
 for(const k of keys)$(k).oninput=()=>{entered.add(k);draw(false)};
+// Only a known channel may appear in an optional draft. No analytics requests.
+if(typeof location!=='undefined'){
+ const labels=new URLSearchParams(location.search).getAll('from');
+ if(labels.length===1 && ['bluesky','mastodon','nio','voicegithub','voicecalc','indiehackers','githubprofile'].includes(labels[0])){
+  for(const a of document.querySelectorAll('#trial a')){
+   a.href=a.href.replace('&body=', '%20%28'+labels[0]+'%29&body=');
+  }
+ }
+}
 </script></html>
