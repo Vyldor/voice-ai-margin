@@ -39,19 +39,20 @@ function compare(){
     if(lines.length>1000)throw Error('Use up to 1,000 accounts per comparison.');
     const data=lines.map((l,i)=>{
       try{
-        const pair=l.trim().split(/[,;\s]+/);
-        if(pair.length!==2 || !/^\d+$/.test(pair[0]) || !/^\d+(?:\.\d{1,2})?$/.test(pair[1]))throw Error();
+        const single=el('format').value==='minutes';
+        const pair=single?[null,l.trim().replace(',','.')]:l.trim().split(/[,;\s]+/);
+        if(pair.length!==2 || (!single&&!/^\d+$/.test(pair[0])) || !/^\d+(?:\.\d{1,2})?$/.test(pair[1]))throw Error();
         const [calls,billed]=pair;
-        if(+billed>1440*Number(calls))throw Error();
+        if(!single&&+billed>1440*Number(calls))throw Error();
         const plan=voicePlan({...Object.fromEntries(fields.map(k=>[k,el(k).value])),calls,billed,minutes:0});
         return {id:i+1,billed,...plan};
-      }catch{throw Error('Check row '+(i+1)+' and the plan settings. Use two numbers, for example 100 and 200, separated by a tab.');}
+      }catch{throw Error('Check row '+(i+1)+' and the plan settings. Check the selected columns and use one firm per row.');}
     }).sort((a,b)=>a.left-b.left);
     const loss=data.reduce((n,r)=>n+Math.max(0,-r.left),0);
     const hurt=data.filter(r=>r.left<0).length;
     say('summary',hurt?hurt+' of '+data.length+' below break-even. Combined shortfall on these rows: '+usd(loss)+'. Start with row '+data[0].id+'.':'All '+data.length+' cover the listed costs.');
     const t=document.createElement('table');
-    for(const [i,row] of [['Row','Calls','Minutes','Cost of calls','Left'],...data.map(p=>[p.id,p.calls,p.billed,usd(p.spend),usd(p.left)])].entries()){
+    for(const [i,row] of [['Row','Calls','Minutes','Cost of calls','Left'],...data.map(p=>[p.id,p.calls??"—",p.billed,usd(p.spend),usd(p.left)])].entries()){
       const tr=t.insertRow();for(const val of row){const cell=document.createElement(i?'td':'th');cell.textContent=val;tr.append(cell);}
     }
     el('list').append(t);
@@ -59,12 +60,19 @@ function compare(){
 }
 el('currency').onchange=()=>refresh();
 el('accounts').oninput=compare;
-el('pair').onclick=()=>{el('accounts').value='100\t200\n100\t800';compare();};
+el('format').onchange=()=>{
+  el('accounts').placeholder=el('format').value==='minutes'?'200\n800':'100\t200\n100\t800';
+  compare();
+};
+el('pair').onclick=()=>{el('accounts').value=el('format').value==='minutes'?'200\n800':'100\t200\n100\t800';compare();};
 el('reset').onclick=()=>{el('accounts').value='';compare();};
 
 el('uk').onclick=()=>preset(2,'GBP');
 function openExample(){
-  if(location.hash==='#uk')el('uk').click();
+  if(location.hash==='#uk-firms'){
+    preset(2,'GBP');el('format').value='minutes';el('format').onchange();
+    el('pair').click();el('teams').scrollIntoView();
+  }else if(location.hash==='#uk')el('uk').click();
   else if(location.hash==='#compare'){
     preset(2);
     el('pair').click();

@@ -55,16 +55,17 @@ td:last-child{font-weight:bold}
 <small>Include carrier, model, voice and transcription costs once. Use net payment after refunds, excluding sales tax.</small></section>
 <section class="result" aria-live="polite" aria-atomic="true"><div id="label">Example · after listed costs</div><strong id="left"></strong><p id="cost"></p><p id="even"></p><p id="goal"></p><small id="foot"></small></section></div>
 <section id="teams"><h2>Which account should you check first?</h2>
-<p>Reuse the rate, plan, fixed cost and margin above. Paste two spreadsheet columns with calls and total billed minutes for each firm, without headers. Each row represents one firm. Leave out names and phone numbers.</p>
-<label for="accounts"><small>Calls · Total billed minutes</small></label>
+<p>Reuse the rate, plan, fixed cost and margin above. Paste total billed minutes, with or without a call count. Skip headers. Each row represents one firm. Leave out names and phone numbers.</p>
+<label>Columns<select id="format"><option value="pair">Calls and total minutes</option><option value="minutes">Total minutes only</option></select></label>
+<label for="accounts"><small>One firm per line</small></label>
 <textarea autocomplete="off" spellcheck="false" id="accounts" rows="3" placeholder="100    200&#10;100    800"></textarea>
 <nav><button id="pair">Compare two example firms</button><button id="reset">Clear rows</button></nav>
-<p id="summary" role="status"></p><div id="list"></div><small>Rows are sorted by lowest amount left. The review point assumes the same call count next month. Account totals replace the call count and average in the first panel.</small></section>
+<p id="summary" role="status"></p><div id="list"></div><small>Rows are sorted by lowest amount left. A dash means no call count was provided. Account totals replace the call count and average in the first panel.</small></section>
 <details><summary>How the calculation works</summary><p>Minutes × calls × cost per minute gives the variable bill, rounded up to the nearest cent. Subtract that bill and fixed costs from the subscription payment. Divide the remaining budget before usage by the rate and call count to find break-even average minutes. We round durations down to two decimals. For a target margin, divide total cost by one minus the margin and round up to cents.</p><small>These examples use an illustrative $0.10/min. Replace it with your actual blended cost. Include provider rounding in your average. Assumes fixed usage and a single currency per calculation, with no overage revenue. Usage changes and customer churn can change the outcome.</small></details>
-<details><summary>Can I share this comparison?</summary><p>Share the <a href="https://vyldor.github.io/voice-ai-margin/#compare">two example firms</a> or the <a href="https://vyldor.github.io/voice-ai-margin/#uk">£49 example</a>. Both open with fictional numbers. Your entries stay out of these links.</p>
+<details><summary>Can I share this comparison?</summary><p>Share the <a href="https://vyldor.github.io/voice-ai-margin/#uk-firms">£49 comparison by minutes</a>, the <a href="https://vyldor.github.io/voice-ai-margin/#compare">two example firms</a> or the <a href="https://vyldor.github.io/voice-ai-margin/#uk">£49 example</a>. Both open with fictional numbers. Your entries stay out of these links.</p>
 <small><a href="https://github.com/Vyldor/voice-ai-margin/releases/download/v1.0.0/Vyldor-Voice-Margin.zip">Download the offline version</a> · Extract the ZIP and open index.html.</small></details>
 <section id="trial"><h2>Does your own plan cover long calls?</h2>
-<p>If you sell a voice receptionist, try the two-column comparison above on one completed month. Use a single price tier. Add provider charges, telephony and any speech or model charges you pay separately.</p>
+<p>If you sell a voice receptionist, try the comparison above on one completed month. Use a single price tier. Add provider charges, telephony and any speech or model charges you pay separately.</p>
 <p style="margin-top:12px"><a id="pilot" href="mailto:hello@vyldor.com?subject=Voice%20pilot%20request&amp;body=We%20sell%20an%20AI%20receptionist.%20Our%20pricing%20question%20is%3A%20">Ask Vyldor about a pilot by email ↗</a></p>
 <small>Tell us which decision you face. Keep customer names, phone numbers, private bills and credentials out of the email. You can ask a question without sending any numbers.</small>
 </section>
