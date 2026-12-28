@@ -6,12 +6,15 @@
 <main>
 <h1>Will you run over budget?</h1>
 <p>Check one AI assistant or API key. Use the same scope for both amounts.</p>
-<nav><button id="sample" aria-pressed="true">Example · 9 days in</button><button id="real" aria-pressed="false">My month so far</button></nav>
+<nav><button id="sample" aria-pressed="true">Example · 9 days in</button><button id="real" aria-pressed="false">My month so far</button><button id="past" aria-pressed="false">Check a past alert</button></nav>
+<div id="history" hidden><label>Last full UTC day included<input type="date" id="cutoff"></label>
+<p>Enter the estimate available at that cutoff, then the corrected total for the same days. Exclude any later usage.</p></div>
 <div class="pair"><label>Monthly budget ($)<input inputmode="decimal" id="budget" value="100" maxlength="12"></label>
-<label>Spent so far ($)<input inputmode="decimal" id="spent" value="37.50" maxlength="12"></label></div>
+<label><span id="spendLabel">Spent so far ($)</span><input inputmode="decimal" id="spent" value="37.50" maxlength="12"></label></div>
+<div id="correction" hidden><label>Corrected spend through that day ($)<input inputmode="decimal" id="settled" maxlength="12"></label></div>
 <section aria-live="polite">
 <small id="when"></small><h2 id="result"></h2>
-<p id="projection"></p><p id="daily"></p>
+<p id="projection"></p><p id="daily"></p><p id="impact"></p>
 </section>
 <small>Assumes a steady pace across the UTC month. A one-time job can skew the forecast. This preview never connects to your account.</small>
 <details><summary>Get automatic alerts every 15 minutes</summary>
@@ -23,7 +26,7 @@
 </main>
 <script>
 const el=id=>document.getElementById(id);
-let own=false;
+let own=false,past=false;
 const usd=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(c)/100);
 function cents(s){
   if(!/^[0-9]{1,9}([.,][0-9]{1,2})?$/.test(s.trim())) return null;
@@ -33,22 +36,49 @@ function cents(s){
 function draw(now=new Date()){
   const b=cents(el('budget').value),s=cents(el('spent').value);
   const y=now.getUTCFullYear(),m=now.getUTCMonth(),start=Date.UTC(y,m,1);
-  const day=86400000n,t=own?BigInt(now.getTime()-start):9n*day,len=own?BigInt(Date.UTC(y,m+1,1)-start):30n*day;
+  const day=86400000n;let t=own?BigInt(now.getTime()-start):9n*day,len=own?BigInt(Date.UTC(y,m+1,1)-start):30n*day;
   el('when').textContent=own?'Month to date · '+now.toISOString().slice(0,16).replace('T',' ')+' UTC':'Example period · 9 of 30 days elapsed';
-  for(const id of ['projection','daily','cmd'])el(id).textContent='';
+  for(const id of ['projection','daily','cmd','impact'])el(id).textContent='';
   el('feedback').href='mailto:hello@vyldor.com?subject=Budget%20preview&body='+encodeURIComponent((own?'Data used (real month or sample): ':'Example period. ')+'\nWould I act on the warning? \nWhat was missing? ');
+  if(past){
+    const stamp=el('cutoff').value,dt=new Date(stamp+'T00:00:00Z');
+    el('when').textContent='Historical check';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(stamp)||!Number.isFinite(+dt)||dt.toISOString().slice(0,10)!==stamp||dt.getUTCFullYear()<2000||+dt+86400000>now.getTime()){
+      el('result').textContent='Choose a completed UTC day since 2000.';return;
+    }
+    t=BigInt(dt.getUTCDate())*day;
+    len=BigInt(new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()+1,0)).getUTCDate())*day;
+    el('when').textContent='Through '+stamp+' UTC · '+String(t/day)+' of '+String(len/day)+' days';
+  }
   if(!b||s===null){el('result').textContent='Enter a positive budget and spend of zero or more, to the cent.';return}
   el('cmd').textContent='python3 -I vyldor.pyz --budget '+(Number(b)/100).toFixed(2);
   const p=t>=day?(s*len+t/2n)/t:null;
   el('result').textContent=s>b?usd(s-b)+' over budget':s===b?'Budget reached':p!==null&&p>b?usd(p-b)+' over at this pace':p===b?'On pace to use the full budget':s*5n>=4n*b?'At least 80% used':p===null?'Still collecting data':'On track';
   el('projection').textContent=p===null?'Forecast available after the first 24 hours.':'Projected monthly spend: '+usd(p)+' on a '+usd(b)+' budget.';
+  if(past){
+    const final=cents(el('settled').value);
+    el('result').textContent='Original estimate at month end · '+usd(p);
+    el('projection').textContent='';
+    if(final===null){el('impact').textContent='Add the corrected amount for the same period.';return}
+    const after=(final*len+t/2n)/t;
+    const beforeHit=s*len>=b*t,afterHit=final*len>=b*t;
+    el('projection').textContent='Revised estimate at month end · '+usd(after)+' on a '+usd(b)+' budget.';
+    el('daily').textContent='Correction to reported spend through the cutoff: '+(final>s?'+':'')+usd(final-s)+'.';
+    el('impact').textContent=beforeHit===afterHit?(afterHit?'Both estimates reach the budget.':'Both estimates stay below budget.'):afterHit?'The original estimate missed a budget warning.':'The correction clears the original budget warning.';
+    return;
+  }
   el('daily').textContent=s>=b?'Review recent jobs and retries before allowing more spend.':usd(b-s)+' left. Average at most '+usd((b-s)*day/(len-t))+' per day for the rest of the month.';
 }
-function mode(real){
-  own=real;
-  el('real').setAttribute('aria-pressed',String(real));el('sample').setAttribute('aria-pressed',String(!real));
-  el('budget').value=real?'':'100';el('spent').value=real?'':'37.50';draw();if(real)el('budget').focus();
+function mode(real,historical=false){
+  own=real;past=historical;
+  el('history').hidden=el('correction').hidden=!past;
+  el('settled').value=el('cutoff').value='';
+  el('spendLabel').textContent=past?'Original spend estimate ($)':'Spent so far ($)';
+  el('past').setAttribute('aria-pressed',String(past));
+  el('real').setAttribute('aria-pressed',String(real&&!past));el('sample').setAttribute('aria-pressed',String(!real));
+  el('budget').value=real?'':'100';el('spent').value=real?'':'37.50';draw();if(real)el(past?'cutoff':'budget').focus();
 }
 el('real').onclick=()=>mode(true);el('sample').onclick=()=>mode(false);
-el('spent').oninput=el('budget').oninput=()=>draw();draw();
+el('past').onclick=()=>mode(true,true);
+el('cutoff').oninput=el('settled').oninput=el('spent').oninput=el('budget').oninput=()=>draw();draw();
 </script></html>
