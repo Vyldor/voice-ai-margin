@@ -6,9 +6,11 @@
 <header><b>vyldor</b><small>Revenue Recovery</small></header>
 <h1>Did every extra minute<br>make it onto the bill?</h1>
 <p>Check one customer’s monthly overage. Use the same billing period for usage and invoice minutes.</p>
+<label>Usage from the monthly report<br><select id="basis" style="font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;background:white;color:inherit"><option value="minutes">Billed minutes</option><option value="seconds">Settled seconds · round monthly total up once</option></select></label>
+<p id="workspace" hidden>Use one workspace and one closed UTC month. Sum settled billed seconds across all numbers before rounding. If the report already shows rounded minutes, choose billed minutes above.</p>
 <nav><button class="main" id="own">My numbers</button><button id="sample">Try an example</button></nav>
-<div class="pair"><label>Total minutes used<input id="used" inputmode="decimal" maxlength="16"></label><label>Minutes included<input id="included" inputmode="decimal" maxlength="16"></label></div>
-<div class="pair"><label>Extra minutes invoiced<input id="billed" inputmode="decimal" maxlength="16"></label><label>US cents per extra minute<input id="rate" inputmode="decimal" maxlength="10"></label></div>
+<div class="pair"><label><span id="unit">Total minutes used</span><input id="used" inputmode="decimal" maxlength="16"></label><label>Minutes included<input id="included" inputmode="decimal" maxlength="16"></label></div>
+<div class="pair"><label>Extra minutes invoiced<input id="billed" inputmode="decimal" maxlength="16"></label><label>US cents per extra minute (optional)<input id="rate" inputmode="decimal" maxlength="10"></label></div>
 <label>Extra free minutes (optional)<input id="free" inputmode="decimal" maxlength="16"></label>
 <section aria-live="polite"><small id="state">Private calculation · USD</small><h2 id="amount">Enter your totals</h2><p id="details">Use zero if no overage appeared on the invoice.</p></section>
 <div id="trial" hidden><p>Did this match your invoice? &nbsp;<a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20feedback%20-%20matched&amp;body=Company%20or%20product%3A%20%0ADid%20you%20use%20your%20own%20business%20data%3F%20%0AWhat%20should%20we%20improve%3F%20%0AWhere%20did%20you%20find%20Vyldor%3F%20%28optional%29%20%0APlease%20leave%20out%20customer%20details%2C%20figures%20and%20credentials.">Yes</a> &nbsp; <a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20feedback%20-%20difference&amp;body=Company%20or%20product%3A%20%0ADid%20you%20use%20your%20own%20business%20data%3F%20%0AWhat%20should%20we%20improve%3F%20%0AWhere%20did%20you%20find%20Vyldor%3F%20%28optional%29%20%0APlease%20leave%20out%20customer%20details%2C%20figures%20and%20credentials.">Something was off</a></p><small>Opens an email draft for review. No figures are included.</small></div>
@@ -28,19 +30,29 @@ function units(n){return String(n/10000n)+(n%10000n?'.'+String(n%10000n).padStar
 const entered=new Set();
 function draw(example=false){
  $('trial').hidden=true;
- const [used,included,billed,rate,free]=keys.map(k=>parse($(k).value||(k==='free'?'0':'')));
+ const seconds=$('basis').value==='seconds';
+ const [raw,included,billed,rate,free]=keys.map(k=>parse($(k).value||(k==='free'?'0':'')));
+ const used=seconds&&raw!==null?((raw+599999n)/600000n)*10000n:raw;
+ const minutesOnly=$('rate').value.trim()==='';
  $('state').textContent=example?'Example · USD':'Private calculation · USD';
- if([used,included,billed,rate,free].includes(null)||rate===0n){
- $('amount').textContent='Enter your totals';$('details').textContent='Use a positive rate and up to four decimal places. Enter 0 for no billed overage.';return}
- $('trial').hidden=example||!keys.slice(0,4).every(k=>entered.has(k));
+ if([used,included,billed,free].includes(null)||(!minutesOnly&&(rate===null||rate===0n))){
+ $('amount').textContent='Enter your totals';$('details').textContent='Use up to four decimal places. Leave the rate blank to compare minutes. Enter 0 for no billed overage.';return}
+ $('trial').hidden=example||!keys.slice(0,minutesOnly?3:4).every(k=>entered.has(k));
  const expected=used>included+free?used-included-free:0n;
- const difference=expected-billed,abs=difference<0n?-difference:difference,cents=(abs*rate+50000000n)/100000000n;
+ const difference=expected-billed,abs=difference<0n?-difference:difference,cents=(abs*(rate??0n)+50000000n)/100000000n;
  const amount='$'+cents/100n+'.'+String(cents%100n).padStart(2,'0');
- $('amount').textContent=difference===0n?'Minutes match':amount+(difference>0n?' potentially missing':' possibly overbilled');
- $('details').textContent=units(expected)+' billable extra minutes · '+units(billed)+' invoiced · '+units(abs)+' difference';
+ $('amount').textContent=difference===0n?'Minutes match':(minutesOnly||cents===0n?units(abs)+' min':amount)+(difference>0n?' potentially missing':' possibly overbilled');
+ $('details').textContent=(seconds?units(used)+' rounded minutes · ':'')+units(expected)+' billable extra minutes · '+units(billed)+' invoiced · '+units(abs)+' difference';
 }
 function fill(values){entered.clear();keys.forEach((k,i)=>$(k).value=values[i]||'');draw(!!values.length)}
-$('sample').onclick=()=>fill(['725','500','100','20','25']);
+function basis(){
+ const seconds=$('basis').value==='seconds';
+ $('unit').textContent=seconds?'Settled billed seconds':'Total minutes used';$('workspace').hidden=!seconds;
+ fill([])
+}
+$('basis').onchange=basis;
+if(typeof location!=='undefined'&&location.hash==='#workspace'){$('basis').value='seconds';basis()}
+$('sample').onclick=()=>fill([$('basis').value==='seconds'?'43441':'725','500','100','20','25']);
 $('own').onclick=()=>{fill([]);$('used').focus()};
 for(const k of keys)$(k).oninput=()=>{entered.add(k);draw(false)};
 // Only a known channel may appear in an optional draft. No analytics requests.

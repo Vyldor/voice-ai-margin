@@ -16,7 +16,7 @@ nodes.billed.oninput();
 assert(nodes.trial.hidden);
 nodes.own.onclick();
 for(const [k,value] of Object.entries({used:'485.656',included:'400',billed:'85',rate:'10'})){
- assert(nodes.trial.hidden);nodes[k].value=value;nodes[k].oninput()
+ assert.equal(nodes.trial.hidden,k!=='rate');nodes[k].value=value;nodes[k].oninput()
 }
 assert.equal(nodes.trial.hidden,false);
 nodes.rate.value='0';nodes.rate.oninput();assert(nodes.trial.hidden);
@@ -35,3 +35,13 @@ for(const filename of ['quick.html','recovery.html']){
   assert.doesNotMatch(u.searchParams.get('body'),/\d/);
  }
 }
+get('basis').value='seconds';get('basis').onchange();
+assert.equal(get('workspace').hidden,false);
+nodes.sample.onclick();assert.equal(nodes.amount.textContent,'$20.00 potentially missing');assert(nodes.trial.hidden);
+nodes.own.onclick();
+for(const [k,v] of Object.entries({used:'43500',included:'500',billed:'225'})){nodes[k].value=v;nodes[k].oninput()}
+assert.equal(nodes.amount.textContent,'Minutes match');assert.equal(nodes.trial.hidden,false);
+for(const [value,output] of [['43501','1 min potentially missing'],['43499','Minutes match'],['43440','1 min possibly overbilled'],['0','225 min possibly overbilled']]){
+ nodes.used.value=value;nodes.used.oninput();assert.equal(nodes.amount.textContent,output)
+}
+nodes.basis.value='minutes';nodes.basis.onchange();assert(nodes.trial.hidden);assert.equal(nodes.used.value,'')
