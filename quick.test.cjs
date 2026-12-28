@@ -22,3 +22,15 @@ d.price.value='100';d.cost.value='80';d.cost.oninput();assert.equal(d.next.hidde
 d.overPay.value='15';d.overPay.oninput();assert.equal(d.next.hidden,true);
 d.overPay.value='';d.extra.value='80';d.extra.oninput();assert.equal(d.next.hidden,true);
 d.extra.value='0';d.cost.value='40';d.cost.oninput();assert.equal(d.next.hidden,true);
+d.a.onclick();assert.equal(d.trial.hidden,true);
+d.target.oninput();assert.equal(d.trial.hidden,true);
+d.price.value='984.39';d.price.oninput();assert.equal(d.trial.hidden,true);
+d.cost.value='854.12';d.cost.oninput();assert.equal(d.trial.hidden,false);
+d.cost.value='';d.cost.oninput();assert.equal(d.trial.hidden,true);
+d.b.onclick();assert.equal(d.trial.hidden,true);
+for(const [,link] of html.matchAll(/href="(mailto:[^"]+)"/g)){
+  const u=new URL(link.replaceAll('&amp;','&'));
+  assert.equal(u.pathname,'hello@vyldor.com');
+  assert.deepEqual([...u.searchParams.keys()],['subject','body']);
+  assert.doesNotMatch(u.searchParams.get('body'),/984|854/);
+}

@@ -15,7 +15,13 @@
 <p id="breakdown" aria-live="polite"></p><small>Use the same month and customer. Both parts use your target margin. Each required price rounds up to the nearest cent.</small></details>
 <p></p><small>Only the costs you enter are included. Prices assume usage stays the same. No limits or charges are applied.</small>
 <p id="next" hidden>Prepaid USD subscriptions on Stripe? <a href="https://www.vyldor.com/autopilot#price" rel="noreferrer">Review automatic customer limits</a>. Requires server setup and can stop requests. Usage billed in arrears is excluded.</p>
-<p><a href="https://www.vyldor.com/sample?from=quick">See the same check across 100 example customers →</a></p><p><a href="forecast.html">Check whether this month will run over budget →</a></p><footer>Did this change a decision? <a href="mailto:hello@vyldor.com?subject=One%20customer%20feedback&amp;body=I%20tried%20the%20example%20or%20my%20own%20month%20%28pick%20one%29%3A%20%0AWhat%20was%20useful%20or%20confusing%3A%20">Share honest feedback</a>. Leave out customer details. Your numbers stay here.</footer>
+<p><a href="https://www.vyldor.com/sample?from=quick">See the same check across 100 example customers →</a></p><p><a href="forecast.html">Check whether this month will run over budget →</a></p><footer><details id="response"><summary>Did this help you decide? Give feedback</summary>
+<p>Choose what you tried. Your email app opens a draft for review. It contains no amounts or customer details.</p>
+<p><a id="trial" hidden href="mailto:hello@vyldor.com?subject=Quick%20Check%20feedback&amp;body=I%20used%20my%20company%27s%20actual%20monthly%20figures.%0AWhat%20was%20useful%20or%20missing%3F%20">I used my company’s actual monthly figures</a></p>
+<p><a href="mailto:hello@vyldor.com?subject=Quick%20Check%20example&amp;body=I%20only%20tried%20sample%20numbers.%0AMy%20feedback%3A%20">I tried sample numbers</a></p>
+<p><a href="mailto:hello@vyldor.com?subject=Quick%20Check%20setup&amp;body=I%20could%20not%20complete%20the%20check.%0AI%20got%20stuck%20at%3A%20">I got stuck</a></p>
+<small>Prefer webmail? Write to hello@vyldor.com. Please omit client names, bills and credentials.</small>
+</details></footer>
 <script>
 const $=id=>document.getElementById(id);
 function assess(p,c,e,t){
@@ -37,22 +43,25 @@ function splitPlan(p,c,e,t,x,y){
  const warning=all.cut<=0&&base.cut>0?'Overages are masking a base plan shortfall. ':all.cut<=0&&over.cut>0?'The base plan is masking an overage shortfall. ':'';
  return warning+line('Base plan',base,basePay)+' '+line('Overage',over,cents(x));
 }
+const entered=new Set();
 function render(mode){
  for(const id of ['a','b','c'])$(id).setAttribute('aria-pressed',String(id===mode));
  $('state').textContent=mode==='c'?'Custom check':'Illustrative example';
  $('breakdown').textContent=splitPlan(...['price','cost','extra','target','overPay','overCost'].map(k=>$(k).value.trim()));
  const r=assess(...['price','cost','extra','target'].map(k=>$(k).value.trim()));
+ $('trial').hidden=mode!=='c'||!r||!entered.has('price')||!entered.has('cost');
  $('next').hidden=mode!=='c'||!r||r.cut<=0||r.available<=0||$('overPay').value!==''||$('overCost').value!=='';
  $('amount').textContent=!r?'Enter the monthly amounts':r.left===0?'Break-even':money(Math.abs(r.left))+(r.left<0?' loss this month':' left this month');
  $('decision').textContent=!r?'Use positive amounts or zero, up to two decimals, and a whole target from 0 to 99%.':r.cut<=0?'You meet the target. No price change needed at this usage.':r.available<0?'Even free AI would miss your target. Review other costs or charge at least '+money(r.min)+'.':'For a '+$('target').value+'% margin, cut AI costs by '+money(r.cut)+' or charge at least '+money(r.min)+' per month.';
  $('budget').textContent=r&&r.available>=0?'AI budget at a '+$('target').value+'% margin · '+money(r.available):'';
 }
 function preset(mode){
+ entered.clear();
  $('parts').open=false;$('overPay').value='';$('overCost').value='';
  $('price').value=mode==='c'?'':'49';$('cost').value=mode==='c'?'':mode==='b'?'80':'20';
  $('extra').value='0';$('target').value='30';render(mode);if(mode==='c')$('price').focus();
 }
 for(const id of ['a','b','c'])$(id).onclick=()=>preset(id);
-for(const id of ['price','cost','extra','target','overPay','overCost'])$(id).oninput=()=>render('c');
+for(const id of ['price','cost','extra','target','overPay','overCost'])$(id).oninput=()=>{entered.add(id);render('c')};
 preset('a');
 </script></html>
