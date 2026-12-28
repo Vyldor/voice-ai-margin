@@ -14,6 +14,7 @@
 <div class="pair"><label>Overage revenue ($)<input inputmode="decimal" id="overPay" autocomplete="off"></label><label>Overage cost ($)<input inputmode="decimal" id="overCost" autocomplete="off"></label></div>
 <p id="breakdown" aria-live="polite"></p><small>Use the same month and customer. Both parts use your target margin. Each required price rounds up to the nearest cent.</small></details>
 <p></p><small>Only the costs you enter are included. Prices assume usage stays the same. No limits or charges are applied.</small>
+<p id="next" hidden>Prepaid USD subscriptions on Stripe? <a href="https://www.vyldor.com/autopilot#price" rel="noreferrer">Review automatic customer limits</a>. Requires server setup and can stop requests. Usage billed in arrears is excluded.</p>
 <p><a href="https://www.vyldor.com/sample?from=quick">See the same check across 100 example customers →</a></p><p><a href="forecast.html">Check whether this month will run over budget →</a></p><footer>Did this change a decision? <a href="mailto:hello@vyldor.com?subject=One%20customer%20feedback&amp;body=I%20tried%20the%20example%20or%20my%20own%20month%20%28pick%20one%29%3A%20%0AWhat%20was%20useful%20or%20confusing%3A%20">Share honest feedback</a>. Leave out customer details. Your numbers stay here.</footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -41,6 +42,7 @@ function render(mode){
  $('state').textContent=mode==='c'?'Custom check':'Illustrative example';
  $('breakdown').textContent=splitPlan(...['price','cost','extra','target','overPay','overCost'].map(k=>$(k).value.trim()));
  const r=assess(...['price','cost','extra','target'].map(k=>$(k).value.trim()));
+ $('next').hidden=mode!=='c'||!r||r.cut<=0||r.available<=0||$('overPay').value!==''||$('overCost').value!=='';
  $('amount').textContent=!r?'Enter the monthly amounts':r.left===0?'Break-even':money(Math.abs(r.left))+(r.left<0?' loss this month':' left this month');
  $('decision').textContent=!r?'Use positive amounts or zero, up to two decimals, and a whole target from 0 to 99%.':r.cut<=0?'You meet the target. No price change needed at this usage.':r.available<0?'Even free AI would miss your target. Review other costs or charge at least '+money(r.min)+'.':'For a '+$('target').value+'% margin, cut AI costs by '+money(r.cut)+' or charge at least '+money(r.min)+' per month.';
  $('budget').textContent=r&&r.available>=0?'AI budget at a '+$('target').value+'% margin · '+money(r.available):'';
