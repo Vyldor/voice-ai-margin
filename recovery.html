@@ -11,12 +11,13 @@
 <div class="pair"><label>Extra minutes invoiced<input id="billed" inputmode="decimal" maxlength="16"></label><label>US cents per extra minute<input id="rate" inputmode="decimal" maxlength="10"></label></div>
 <label>Extra free minutes (optional)<input id="free" inputmode="decimal" maxlength="16"></label>
 <section aria-live="polite"><small id="state">Private calculation · USD</small><h2 id="amount">Enter your totals</h2><p id="details">Use zero if no overage appeared on the invoice.</p></section>
+<div id="trial" hidden><p>Did this match your invoice? &nbsp;<a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20feedback%20-%20matched&amp;body=Company%20or%20product%3A%20%0ADid%20you%20use%20your%20own%20business%20data%3F%20%0AWhat%20should%20we%20improve%3F%20%0AWhere%20did%20you%20find%20Vyldor%3F%20%28optional%29%20%0APlease%20leave%20out%20customer%20details%2C%20figures%20and%20credentials.">Yes</a> &nbsp; <a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20feedback%20-%20difference&amp;body=Company%20or%20product%3A%20%0ADid%20you%20use%20your%20own%20business%20data%3F%20%0AWhat%20should%20we%20improve%3F%20%0AWhere%20did%20you%20find%20Vyldor%3F%20%28optional%29%20%0APlease%20leave%20out%20customer%20details%2C%20figures%20and%20credentials.">Something was off</a></p><small>Opens an email draft for review. No figures are included.</small></div>
 <p>For fixed rates on total minutes. Check waivers, credits and pending invoices before making adjustments.</p>
 <hr style="border:0;border-top:1px solid #ddd;margin:36px 0">
 <h2>Check your connected accounts</h2>
 <p>Choose Stripe and Vapi in Vyldor. Review the previous UTC month with tagged invoices or confirm a plan from the available options. Vapi US accounts only.</p>
 <p><a href="https://www.vyldor.com/app/recovery">Open Revenue Recovery →</a></p>
-<footer><a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20pilot&amp;body=I%20tried%20one%20customer.%20The%20result%20was%20%5Bcorrect%20%2F%20different%5D.%20The%20billing%20rule%20I%20need%20is%20___%2E">Did it match your invoice?</a> Please leave out customer data and keys.</footer>
+<footer><a href="mailto:hello@vyldor.com?subject=Recovery%20setup%20question">Need help with setup?</a> Please leave out customer data and keys.</footer>
 <script>
 const $=id=>document.getElementById(id),keys=['used','included','billed','rate','free'];
 function parse(v){
@@ -24,19 +25,22 @@ function parse(v){
  return match?BigInt(match[1])*10000n+BigInt((match[2]||'').padEnd(4,'0')):null;
 }
 function units(n){return String(n/10000n)+(n%10000n?'.'+String(n%10000n).padStart(4,'0').replace(/0+$/,''):'')}
+const entered=new Set();
 function draw(example=false){
+ $('trial').hidden=true;
  const [used,included,billed,rate,free]=keys.map(k=>parse($(k).value||(k==='free'?'0':'')));
  $('state').textContent=example?'Example · USD':'Private calculation · USD';
  if([used,included,billed,rate,free].includes(null)||rate===0n){
  $('amount').textContent='Enter your totals';$('details').textContent='Use a positive rate and up to four decimal places. Enter 0 for no billed overage.';return}
+ $('trial').hidden=example||!keys.slice(0,4).every(k=>entered.has(k));
  const expected=used>included+free?used-included-free:0n;
  const difference=expected-billed,abs=difference<0n?-difference:difference,cents=(abs*rate+50000000n)/100000000n;
  const amount='$'+cents/100n+'.'+String(cents%100n).padStart(2,'0');
  $('amount').textContent=difference===0n?'Minutes match':amount+(difference>0n?' potentially missing':' possibly overbilled');
  $('details').textContent=units(expected)+' billable extra minutes · '+units(billed)+' invoiced · '+units(abs)+' difference';
 }
-function fill(values){keys.forEach((k,i)=>$(k).value=values[i]||'');draw(!!values.length)}
+function fill(values){entered.clear();keys.forEach((k,i)=>$(k).value=values[i]||'');draw(!!values.length)}
 $('sample').onclick=()=>fill(['725','500','100','20','25']);
 $('own').onclick=()=>{fill([]);$('used').focus()};
-for(const k of keys)$(k).oninput=()=>draw(false);
+for(const k of keys)$(k).oninput=()=>{entered.add(k);draw(false)};
 </script></html>
