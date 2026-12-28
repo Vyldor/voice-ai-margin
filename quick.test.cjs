@@ -9,3 +9,10 @@ for (const v of ['-2','0.001','1e2','','NaN'])assert.equal(run.assess('100',v,'0
 assert.equal(run.assess('10','7','0','30').cut,0);
 assert.equal(run.assess('10','7','0','100'),null);
 assert.equal(run.assess('10','7.01','0','30').min,1002);
+assert.match(run.splitPlan('150','100','5','30','50','30'),/Overages are masking.*Base plan leaves \$25.00.*\$7.15.*\$5.00.*Overage leaves \$20.00/);
+assert.match(run.splitPlan('150','100','0','30','50','40'),/base plan is masking/);
+assert.match(run.splitPlan('10','4','0','30','11','2'),/part of the totals/);
+assert.match(run.splitPlan('10','4','0','30','2','5'),/part of the totals/);
+assert.match(run.splitPlan('10','4','0','30','0','0'),/No overages/);
+assert.match(run.splitPlan('10','4','0','30','0','1'),/raise that charge by \$1.43/);
+d.overPay.value='40';d.overCost.value='4';d.b.onclick();assert.equal(d.overPay.value,'');assert.equal(d.parts.open,false);

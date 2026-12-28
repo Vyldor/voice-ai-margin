@@ -9,7 +9,11 @@
 <div class="pair"><label>Payment after refunds ($)<input inputmode="decimal" autocomplete="off" id="price" placeholder="0.00"></label><label>AI cost for this customer ($)<input inputmode="decimal" autocomplete="off" id="cost" placeholder="0.00"></label></div>
 <details><summary>Other direct costs and target margin</summary><div class="pair"><label>Other costs ($)<input id="extra" inputmode="decimal" value="0"></label><label>Target margin (%)<input id="target" inputmode="numeric" value="30"></label></div></details>
 <section aria-live="polite"><div id="state"></div><h2 id="amount"></h2><p id="decision"></p><small id="budget"></small></section>
-<small>Only the costs you enter are included. Prices assume usage stays the same. No limits or charges are applied.</small>
+<details id="parts"><summary>Does the base plan work without overages?</summary>
+<p>Enter the part of the totals above that came from usage beyond the allowance. Assign other direct costs to the base plan. Include any variable overage costs in the AI total.</p>
+<div class="pair"><label>Overage revenue ($)<input inputmode="decimal" id="overPay" autocomplete="off"></label><label>Overage cost ($)<input inputmode="decimal" id="overCost" autocomplete="off"></label></div>
+<p id="breakdown" aria-live="polite"></p><small>Use the same month and customer. Both parts use your target margin. Each required price rounds up to the nearest cent.</small></details>
+<p></p><small>Only the costs you enter are included. Prices assume usage stays the same. No limits or charges are applied.</small>
 <p><a href="https://www.vyldor.com/sample?from=quick">See the same check across 100 example customers →</a></p><p><a href="forecast.html">Check whether this month will run over budget →</a></p><footer>Did this change a decision? <a href="mailto:hello@vyldor.com?subject=One%20customer%20feedback&amp;body=I%20tried%20the%20example%20or%20my%20own%20month%20%28pick%20one%29%3A%20%0AWhat%20was%20useful%20or%20confusing%3A%20">Share honest feedback</a>. Leave out customer details. Your numbers stay here.</footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -20,19 +24,33 @@ function assess(p,c,e,t){
  return {left:price-cost-extra,available,cut:cost-available,min:Math.ceil((cost+extra)*100/(100-t))};
 }
 const money=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+function splitPlan(p,c,e,t,x,y){
+ const all=assess(p,c,e,t),over=assess(x,y,'0',t);
+ if(!all||!over)return 'Complete the totals and both overage amounts.';
+ const cents=v=>Math.round(Number(v)*100);
+ const basePay=cents(p)-cents(x),baseCost=cents(c)-cents(y);
+ if(basePay<0||baseCost<0)return 'Overage amounts must be part of the totals above.';
+ if(!cents(x)&&!cents(y))return 'No overages this month. The full result is the base plan.';
+ const base=assess((basePay/100).toFixed(2),(baseCost/100).toFixed(2),e,t);
+ const line=(name,r,pay)=>name+' leaves '+money(r.left)+'. '+(r.cut>0?'To meet '+t+'% at this usage, raise that charge by '+money(r.min-pay)+' or reduce costs by '+money(r.cut)+'.':'Meets the '+t+'% target.');
+ const warning=all.cut<=0&&base.cut>0?'Overages are masking a base plan shortfall. ':all.cut<=0&&over.cut>0?'The base plan is masking an overage shortfall. ':'';
+ return warning+line('Base plan',base,basePay)+' '+line('Overage',over,cents(x));
+}
 function render(mode){
  for(const id of ['a','b','c'])$(id).setAttribute('aria-pressed',String(id===mode));
  $('state').textContent=mode==='c'?'Custom check':'Illustrative example';
+ $('breakdown').textContent=splitPlan(...['price','cost','extra','target','overPay','overCost'].map(k=>$(k).value.trim()));
  const r=assess(...['price','cost','extra','target'].map(k=>$(k).value.trim()));
  $('amount').textContent=!r?'Enter the monthly amounts':r.left===0?'Break-even':money(Math.abs(r.left))+(r.left<0?' loss this month':' left this month');
  $('decision').textContent=!r?'Use positive amounts or zero, up to two decimals, and a whole target from 0 to 99%.':r.cut<=0?'You meet the target. No price change needed at this usage.':r.available<0?'Even free AI would miss your target. Review other costs or charge at least '+money(r.min)+'.':'For a '+$('target').value+'% margin, cut AI costs by '+money(r.cut)+' or charge at least '+money(r.min)+' per month.';
  $('budget').textContent=r&&r.available>=0?'AI budget at a '+$('target').value+'% margin · '+money(r.available):'';
 }
 function preset(mode){
+ $('parts').open=false;$('overPay').value='';$('overCost').value='';
  $('price').value=mode==='c'?'':'49';$('cost').value=mode==='c'?'':mode==='b'?'80':'20';
  $('extra').value='0';$('target').value='30';render(mode);if(mode==='c')$('price').focus();
 }
 for(const id of ['a','b','c'])$(id).onclick=()=>preset(id);
-for(const id of ['price','cost','extra','target'])$(id).oninput=()=>render('c');
+for(const id of ['price','cost','extra','target','overPay','overCost'])$(id).oninput=()=>render('c');
 preset('a');
 </script></html>
