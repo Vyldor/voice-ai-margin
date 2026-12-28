@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const nodes={};const get=id=>nodes[id]??={value:'',focus(){}};
+vm.runInNewContext(fs.readFileSync('recovery.html','utf8').split('<script>')[1].split('</script>')[0],{document:{getElementById:get}});
+nodes.sample.onclick();
+assert.equal(nodes.amount.textContent,'$20.00 potentially missing');
+nodes.billed.value='200';nodes.billed.oninput();
+assert.equal(nodes.amount.textContent,'Minutes match');
+nodes.billed.value='200.025';nodes.billed.oninput();
+assert.equal(nodes.amount.textContent,'$0.01 possibly overbilled');
+nodes.billed.value='-2';nodes.billed.oninput();
+assert.equal(nodes.amount.textContent,'Enter your totals');
+nodes.own.onclick();assert.equal(nodes.used.value,'');

@@ -49,3 +49,5 @@ For an AI receptionist, pick one recent billing month, use a single plan, and ru
 [Vyldor's interactive customer example](https://www.vyldor.com/sample?from=voicegithub) is available without a login. You can switch between changing the price for everyone and charging for excess usage. Please keep private customer data out of public issues.
 
 [Check AI spend after refunds](https://vyldor.github.io/voice-ai-margin/access.html) · [Local read-only monitor](ACCESS.md)
+
+[Reconcile extra voice minutes with an invoice](https://vyldor.github.io/voice-ai-margin/recovery.html) · [Automatic Vapi and Stripe check](https://github.com/Vyldor/ai-usage-cap-replay/blob/main/RECOVERY.md)

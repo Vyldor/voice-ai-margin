@@ -12,11 +12,11 @@ h2{font-size:38px;letter-spacing:-.055em;line-height:1.1;margin:8px 0 22px}
 article{border-top:1px solid #dfe3db;padding:16px 0}article small{display:block}
 strong{font-variant-numeric:tabular-nums;white-space:nowrap}footer{margin-top:42px;font-size:14px}a{color:inherit;text-underline-offset:4px}summary{cursor:pointer}footer a{display:inline-block;margin:12px 12px 0 0}
 </style>
-<header><b>vyldor</b><small>Access check &nbsp; / &nbsp; Interactive demo</small></header>
+<header><b>vyldor</b><small>Access check &nbsp; / &nbsp; Example</small></header>
 <main><h1>Refund issued.<br>Still paying for AI?</h1>
-<p>Find AI requests that kept costing you money after a full refund ended access. Try it with three fictional accounts.</p>
+<p>Find AI requests that kept costing you money after a full refund ended access. Follow three accounts over two days.</p>
 <div aria-live="polite" id="report"></div>
-<button id="go">Check sample accounts →</button></main>
+<button id="go">Check accounts →</button></main>
 <footer><details><summary>How does this work with my data?</summary>
 <p>The local monitor needs a one-time setup by someone who knows your billing rules. It matches confirmed gaps in access rights to actual AI costs by account, product and time. A refund alone is insufficient. The monitor reads SQLite and never changes access or billing.</p></details>
 <a href="https://github.com/Vyldor/voice-ai-margin/blob/main/ACCESS.md">Set up the local monitor</a>
@@ -33,7 +33,7 @@ button.onclick=()=>{
  const start=next?86400:0;
  const r=inspectAccess({start,end:start+86400,gaps,usage});
  const rows=r.cases.map(g=>'<article><div><b>'+g.account+' · '+g.product+'</b><small>'+(g.cost?(next?'Still running. Check the voice worker.':g.calls+' paid AI job'+(g.calls===1?'':'s')+' after access ended'):g.blocked?'One request denied. No cost recorded.':'No attempts. The fix is unverified.')+'</small></div><strong>'+money(g.cost)+'</strong></article>').join('');
- report.innerHTML='<section><small>Sample · '+(next?'Next 24 hours':'Day 1')+'</small><h2>'+money(r.total)+' in AI costs</h2>'+rows+'</section><p>'+(next?'Lake still needs attention. Lower spend alone cannot prove savings.':'Check that background jobs stop when access ends. Now see what happened after a sample fix.')+'</p>';
+ report.innerHTML='<section><small>'+(next?'Next 24 hours':'Day 1')+'</small><h2>'+money(r.total)+' in AI costs</h2>'+rows+'</section><p>'+(next?'Lake still needs attention. Lower spend alone cannot prove savings.':'Check that background jobs stop when access ends. Now see what happened after a fix.')+'</p>';
  button.textContent=next?'Replay day one':'Check the next 24 hours →';next=!next;
 };
 </script></html>

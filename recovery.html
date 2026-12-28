@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Vyldor · Revenue Recovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 22px 60px;max-width:760px;font:16px/1.5 system-ui;color:#151714}header,nav,.pair{display:flex;justify-content:space-between;align-items:center;gap:12px}header b{font-size:26px;letter-spacing:-1.6px}small,footer{color:#626660;font-size:14px}h1{font-size:clamp(35px,6vw,54px);line-height:1.04;letter-spacing:-.055em;margin:56px 0 16px}nav{justify-content:flex-start;flex-wrap:wrap;margin:24px 0}button,input{font:inherit;background:white;color:inherit;padding:10px 14px;border:1px solid #d5dad1;border-radius:22px;cursor:pointer}button[aria-pressed=true]{background:#171916;color:white}label{flex:1;font-size:14px;font-weight:550;min-width:0}input{display:block;width:100%;margin-top:7px;cursor:text;border-radius:12px;font-size:22px}section{margin:24px 0;background:#f3f5f0;padding:24px;border-radius:22px}h2{font-size:clamp(28px,5vw,41px);letter-spacing:-.04em;line-height:1.15;margin:10px 0;overflow-wrap:anywhere}p{margin:12px 0}details{margin-top:20px}summary{cursor:pointer}details label{display:block;margin:10px 0}a{color:inherit;text-underline-offset:3px}footer{margin-top:30px}#state{font-size:13px;font-weight:600}#state:before{content:'';display:inline-block;background:#9bd44c;border-radius:50%;width:9px;height:9px;margin-right:6px} @media(max-width:480px){.pair{display:block}label{display:block;margin:12px 0}button{font-size:14px;padding:8px 11px}nav{gap:6px}}
+</style>
+<style>button.main{background:#171916;color:white}button{margin:4px 0}section small{display:block}input{font-variant-numeric:tabular-nums}a{overflow-wrap:anywhere}label{display:block;margin-bottom:12px}</style>
+<header><b>vyldor</b><small>Revenue Recovery</small></header>
+<h1>Did every extra minute<br>make it onto the bill?</h1>
+<p>Check one customer’s monthly overage. Use the same billing period for usage and invoice minutes.</p>
+<nav><button class="main" id="own">My numbers</button><button id="sample">Try an example</button></nav>
+<div class="pair"><label>Total minutes used<input id="used" inputmode="decimal" maxlength="16"></label><label>Minutes included<input id="included" inputmode="decimal" maxlength="16"></label></div>
+<div class="pair"><label>Extra minutes invoiced<input id="billed" inputmode="decimal" maxlength="16"></label><label>US cents per extra minute<input id="rate" inputmode="decimal" maxlength="10"></label></div>
+<label>Extra free minutes (optional)<input id="free" inputmode="decimal" maxlength="16"></label>
+<section aria-live="polite"><small id="state">Private calculation · USD</small><h2 id="amount">Enter your totals</h2><p id="details">Use zero if no overage appeared on the invoice.</p></section>
+<p>For fixed rates on total minutes. Check waivers, credits and pending invoices before making adjustments.</p>
+<hr style="border:0;border-top:1px solid #ddd;margin:36px 0">
+<h2>Check all your clients automatically</h2>
+<p>Connect Vapi and Stripe once on your machine. Match assistants to customers, confirm plan terms, then let Vyldor check the last closed UTC month every six hours while running.</p>
+<p><a href="https://github.com/Vyldor/ai-usage-cap-replay/releases/download/v0.9.0/Vyldor-Recovery.zip">Download Revenue Recovery</a> · <a href="https://github.com/Vyldor/ai-usage-cap-replay/blob/main/RECOVERY.md">Setup and coverage</a></p>
+<footer><a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20pilot&amp;body=I%20tried%20one%20customer.%20The%20result%20was%20%5Bcorrect%20%2F%20different%5D.%20The%20billing%20rule%20I%20need%20is%20___%2E">Did it match your invoice?</a> Please leave out customer data and keys.</footer>
+<script>
+const $=id=>document.getElementById(id),keys=['used','included','billed','rate','free'];
+function parse(v){
+ const match=/^(\d{1,10})(?:[.,](\d{1,4}))?$/.exec(v.trim());
+ return match?BigInt(match[1])*10000n+BigInt((match[2]||'').padEnd(4,'0')):null;
+}
+function units(n){return String(n/10000n)+(n%10000n?'.'+String(n%10000n).padStart(4,'0').replace(/0+$/,''):'')}
+function draw(example=false){
+ const [used,included,billed,rate,free]=keys.map(k=>parse($(k).value||(k==='free'?'0':'')));
+ $('state').textContent=example?'Example · USD':'Private calculation · USD';
+ if([used,included,billed,rate,free].includes(null)||rate===0n){
+ $('amount').textContent='Enter your totals';$('details').textContent='Use a positive rate and up to four decimal places. Enter 0 for no billed overage.';return}
+ const expected=used>included+free?used-included-free:0n;
+ const difference=expected-billed,abs=difference<0n?-difference:difference,cents=(abs*rate+50000000n)/100000000n;
+ const amount='$'+cents/100n+'.'+String(cents%100n).padStart(2,'0');
+ $('amount').textContent=difference===0n?'Minutes match':amount+(difference>0n?' potentially missing':' possibly overbilled');
+ $('details').textContent=units(expected)+' billable extra minutes · '+units(billed)+' invoiced · '+units(abs)+' difference';
+}
+function fill(values){keys.forEach((k,i)=>$(k).value=values[i]||'');draw(!!values.length)}
+$('sample').onclick=()=>fill(['725','500','100','20','25']);
+$('own').onclick=()=>{fill([]);$('used').focus()};
+for(const k of keys)$(k).oninput=()=>draw(false);
+</script></html>
