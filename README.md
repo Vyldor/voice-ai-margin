@@ -50,4 +50,4 @@ For an AI receptionist, pick one recent billing month, use a single plan, and ru
 
 [Check AI spend after refunds](https://vyldor.github.io/voice-ai-margin/access.html) · [Local read-only monitor](ACCESS.md)
 
-[Reconcile extra voice minutes with an invoice](https://vyldor.github.io/voice-ai-margin/recovery.html) · [Automatic Vapi and Stripe check](https://github.com/Vyldor/ai-usage-cap-replay/blob/main/RECOVERY.md)
+[Reconcile extra voice minutes with an invoice](https://vyldor.github.io/voice-ai-margin/recovery.html) · [Connect Vapi US and Stripe in Vyldor](https://www.vyldor.com/app/recovery)
