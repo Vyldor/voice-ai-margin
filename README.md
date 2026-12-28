@@ -8,6 +8,18 @@ If you sell a voice receptionist by the call but pay your vendors by the minute,
 
 Already have total AI spend for a single customer? [Use the two-amount check](https://vyldor.github.io/voice-ai-margin/quick.html) to skip the call and rate breakdown.
 
+## Does a minimum duration change the invoice?
+
+[Run the four-call example](https://www.vyldor.com/minutes?from=voicegithub#calls-example) or [check your own answered calls](https://www.vyldor.com/minutes?from=voicegithub#calls). Use one pool and one billing period. Paste only durations in seconds, one per line. The calculation runs in your browser.
+
+| Answered calls in seconds | Minimum per call | Adjusted seconds | Minutes rounded up at month end |
+| --- | ---: | ---: | ---: |
+| 1, 1, 1, 30 | 0 s | 33 | 1 |
+| 1, 1, 1, 30 | 15 s | 75 | 2 |
+| 61, 59 | 15 s | 120 | 2 |
+
+Apply the minimum to each call, then add all adjusted durations, then round up once. A contract rounding each call up to whole minutes would bill three minutes for the last row. [Compare billing rules](https://www.vyldor.com/voice-ai-billing) before acting on a difference.
+
 ## Example for an AI receptionist
 
 Suppose a customer pays $49 a month for up to 100 calls. Assume a combined cost of $0.10 per billed minute and zero other expenses. The following figures are simulated.
