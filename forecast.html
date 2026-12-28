@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Vyldor · Budget forecast</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 22px 60px;max-width:760px;font:16px/1.5 system-ui;color:#151714}header,nav,.pair{display:flex;justify-content:space-between;align-items:center;gap:12px}header b{font-size:26px;letter-spacing:-1.6px}small,footer{color:#626660;font-size:14px}h1{font-size:clamp(35px,6vw,54px);line-height:1.04;letter-spacing:-.055em;margin:56px 0 16px}nav{justify-content:flex-start;flex-wrap:wrap;margin:24px 0}button,input{font:inherit;background:white;color:inherit;padding:10px 14px;border:1px solid #d5dad1;border-radius:22px;cursor:pointer}button[aria-pressed=true]{background:#171916;color:white}label{flex:1;font-size:14px;font-weight:550;min-width:0}input{display:block;width:100%;margin-top:7px;cursor:text;border-radius:12px;font-size:22px}section{margin:24px 0;background:#f3f5f0;padding:24px;border-radius:22px}h2{font-size:clamp(28px,5vw,41px);letter-spacing:-.04em;line-height:1.15;margin:10px 0;overflow-wrap:anywhere}p{margin:12px 0}details{margin-top:20px}summary{cursor:pointer}details label{display:block;margin:10px 0}a{color:inherit;text-underline-offset:3px}footer{margin-top:30px}#state{font-size:13px;font-weight:600}#state:before{content:'';display:inline-block;background:#9bd44c;border-radius:50%;width:9px;height:9px;margin-right:6px} @media(max-width:480px){.pair{display:block}label{display:block;margin:12px 0}button{font-size:14px;padding:8px 11px}nav{gap:6px}}
+</style>
+<header><b>vyldor</b><small>Local calculation · USD</small></header>
+<main>
+<h1>Will you run over budget?</h1>
+<p>Check one AI assistant or API key. Use the same scope for both amounts.</p>
+<nav><button id="sample" aria-pressed="true">Example · 9 days in</button><button id="real" aria-pressed="false">My month so far</button></nav>
+<div class="pair"><label>Monthly budget ($)<input inputmode="decimal" id="budget" value="100" maxlength="12"></label>
+<label>Spent so far ($)<input inputmode="decimal" id="spent" value="37.50" maxlength="12"></label></div>
+<section aria-live="polite">
+<small id="when"></small><h2 id="result"></h2>
+<p id="projection"></p><p id="daily"></p>
+</section>
+<small>Assumes a steady pace across the UTC month. A one-time job can skew the forecast. This preview never connects to your account.</small>
+<details><summary>Get automatic alerts every 15 minutes</summary>
+<p>Run the <a href="https://github.com/Vyldor/ai-usage-cap-replay/releases/download/v0.6.0/vyldor.pyz">one-file monitor</a> on your Python 3.11+ server with an existing OpenRouter or Vapi key. Keep your key on your server.</p>
+<p>From the download folder, start with this monthly budget per OpenRouter key or per Vapi assistant.</p>
+<code style="overflow-wrap:anywhere;user-select:all" id="cmd"></code>
+<p>Keep the process running. It prints alerts when status changes and never blocks calls. <a href="https://github.com/Vyldor/ai-usage-cap-replay/blob/v0.6.0/START.md">Email alerts and setup</a></p></details>
+<footer>Would you act on this warning? <a id="feedback">Give feedback by email</a>. Your numbers stay here.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let own=false;
+const usd=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(c)/100);
+function cents(s){
+  if(!/^[0-9]{1,9}([.,][0-9]{1,2})?$/.test(s.trim())) return null;
+  let [n,f='']=s.trim().split(/[.,]/);
+  return BigInt(n)*100n+BigInt(f.padEnd(2,'0'));
+}
+function draw(now=new Date()){
+  const b=cents(el('budget').value),s=cents(el('spent').value);
+  const y=now.getUTCFullYear(),m=now.getUTCMonth(),start=Date.UTC(y,m,1);
+  const day=86400000n,t=own?BigInt(now.getTime()-start):9n*day,len=own?BigInt(Date.UTC(y,m+1,1)-start):30n*day;
+  el('when').textContent=own?'Month to date · '+now.toISOString().slice(0,16).replace('T',' ')+' UTC':'Example period · 9 of 30 days elapsed';
+  for(const id of ['projection','daily','cmd'])el(id).textContent='';
+  el('feedback').href='mailto:hello@vyldor.com?subject=Budget%20preview&body='+encodeURIComponent((own?'Data used (real month or sample): ':'Example period. ')+'\nWould I act on the warning? \nWhat was missing? ');
+  if(!b||s===null){el('result').textContent='Enter a positive budget and spend of zero or more, to the cent.';return}
+  el('cmd').textContent='python3 -I vyldor.pyz --budget '+(Number(b)/100).toFixed(2);
+  const p=t>=day?(s*len+t/2n)/t:null;
+  el('result').textContent=s>b?usd(s-b)+' over budget':s===b?'Budget reached':p!==null&&p>b?usd(p-b)+' over at this pace':p===b?'On pace to use the full budget':s*5n>=4n*b?'At least 80% used':p===null?'Still collecting data':'On track';
+  el('projection').textContent=p===null?'Forecast available after the first 24 hours.':'Projected monthly spend: '+usd(p)+' on a '+usd(b)+' budget.';
+  el('daily').textContent=s>=b?'Review recent jobs and retries before allowing more spend.':usd(b-s)+' left. Average at most '+usd((b-s)*day/(len-t))+' per day for the rest of the month.';
+}
+function mode(real){
+  own=real;
+  el('real').setAttribute('aria-pressed',String(real));el('sample').setAttribute('aria-pressed',String(!real));
+  el('budget').value=real?'':'100';el('spent').value=real?'':'37.50';draw();if(real)el('budget').focus();
+}
+el('real').onclick=()=>mode(true);el('sample').onclick=()=>mode(false);
+el('spent').oninput=el('budget').oninput=()=>draw();draw();
+</script></html>

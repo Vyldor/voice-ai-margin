@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('forecast.html','utf8'),d={};
+const run=vm.createContext({document:{getElementById:id=>{assert(html.includes('id="'+id+'"'));return d[id]??={value:id==='budget'?'100':'37.50',setAttribute(){},focus(){}}}}});
+vm.runInContext(html.split('<script>')[1].split('</script>')[0],run);
+assert.match(d.result.textContent,/25.00 over/);
+assert.match(d.daily.textContent,/2.97 per day/);
+d.real.onclick(); assert.equal(d.cmd.textContent,'');
+d.budget.value='150';d.spent.value='37,50';
+vm.runInContext("draw(new Date('2024-02-10T00:00:00Z'))",run);
+assert.match(d.projection.textContent,/120.83/);
+assert(!d.feedback.href.includes('150'));
+vm.runInContext("draw(new Date('2024-02-01T00:00:00Z'))",run);
+assert.match(d.projection.textContent,/24 hours/);
+d.spent.value='160';d.spent.oninput();assert.match(d.result.textContent,/10.00 over/);
+d.budget.value='99;uname';d.budget.oninput();assert.equal(d.cmd.textContent,'');
