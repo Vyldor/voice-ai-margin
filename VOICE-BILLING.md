@@ -44,6 +44,31 @@ Use the remote MCP server `https://www.vyldor.com/voice/mcp` over Streamable HTT
 
 Watch for a subtle error. Adding the two separately rounded monthly results gives **101**. For one shared month, 2,950 + 3,050 seconds is exactly **100** minutes.
 
+## Did an earlier invoice already cover the difference?
+
+Suppose a client used 43,501 billable seconds in one closed month. Their contract rounds up once, includes 500 minutes and waives another 25. That leaves **726 − 500 − 25 = 201** extra minutes. The final invoice lists 180. Before adding anything, check for a mid-month charge.
+
+Try this example with `vyldor_check_workspace_month` over MCP or POST it as JSON to `https://www.vyldor.com/voice/v1/vyldor_check_workspace_month`. Use only anonymous totals you are allowed to share. For a check that stays on your device, [use the browser calculator](https://www.vyldor.com/minutes?from=voicegithub).
+
+```json
+{
+  "settlement_status": "closed",
+  "settled_billed_seconds": 43501,
+  "included_minutes": 500,
+  "waived_minutes": 25,
+  "invoiced_extra_minutes": 180
+}
+```
+
+| What you can confirm | Input change | Result |
+| --- | --- | --- |
+| Provider is still finalizing usage | Set `settlement_status` to `"pending"` | `pending`, no comparison |
+| Invoice quantity is unknown | Omit `invoiced_extra_minutes` | `usage_only`, no comparison |
+| All invoices together cover 180 extra minutes | Use the example as shown | `review_shortfall`, check 21 minutes |
+| An earlier invoice covers 21 **additional** minutes | Set `invoiced_extra_minutes` to 201 | `matched`, difference 0 |
+
+Count each charge once. If the final invoice already accounts for a deposit, leave it out of the minute total. Run one check per customer, billing period and shared allowance. These checks do not read payment records, change invoices or prove collection.
+
 ## Does this match one of your invoices?
 
 Try [one closed month](https://www.vyldor.com/minutes?from=voicegithub) and select **It matched**, **Different result** or **Missing a rule**. The browser check keeps figures on your device. The hosted API and MCP tools receive their inputs, so use only anonymous totals you are allowed to share.
