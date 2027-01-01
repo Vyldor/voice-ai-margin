@@ -8,6 +8,8 @@ If you sell a voice receptionist by the call but pay your vendors by the minute,
 
 Already have total AI spend for a single customer? [Use the two-amount check](https://vyldor.github.io/voice-ai-margin/quick.html) to skip the call and rate breakdown.
 
+**[Can 100 calls totaling 100 minutes produce a 150-minute bill?](https://github.com/Vyldor/voice-ai-margin/blob/main/VOICE-BILLING.md)** Try two months with identical totals in your browser or an MCP client. [Open the free per-call check](https://www.vyldor.com/minutes?from=voicegithub#each-minute).
+
 ## Does a minimum duration change the invoice?
 
 [Run the four-call example](https://www.vyldor.com/minutes?from=voicegithub#calls-example) or [check your own answered calls](https://www.vyldor.com/minutes?from=voicegithub#calls). Use one pool and one billing period. Paste only durations in seconds, one per line. The calculation runs in your browser.
