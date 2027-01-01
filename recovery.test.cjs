@@ -45,3 +45,28 @@ for(const [value,output] of [['43501','1 min potentially missing'],['43499','Min
  nodes.used.value=value;nodes.used.oninput();assert.equal(nodes.amount.textContent,output)
 }
 nodes.basis.value='minutes';nodes.basis.onchange();assert(nodes.trial.hidden);assert.equal(nodes.used.value,'')
+
+// Single USD overage line. A 0.01 minute difference can straddle a cent.
+function checkPrice(used,billed,rate,output,explain){
+ nodes.own.onclick();
+ for(const [k,v] of Object.entries({used,included:'0',billed,rate})){
+  nodes[k].value=v;nodes[k].oninput()
+ }
+ assert.equal(nodes.amount.textContent,output);
+ if(explain)assert(nodes.details.textContent.includes(explain));
+}
+checkPrice('0.50','0.49','1','$0.01 potentially missing','Expected $0.01 vs $0.00');
+checkPrice('0.49','0.50','1','$0.01 possibly overbilled','Expected $0.00 vs $0.01');
+checkPrice('1','0.50','1','Same price, different minutes','Expected $0.01 vs $0.01');
+checkPrice('1','0.50','','0.5 min potentially missing');
+checkPrice('100.0050','100.0049','100','$0.01 potentially missing','Expected $100.01 vs $100.00');
+// Independent small-integer oracle. Rates and minutes below use hundredths.
+// Products are safe integers and the denominator is exactly 10000.
+for(let i=0;i<10000;i++){
+ const x=(i*41+61)%5001,y=(i*97+13)%4001,r=(i*53)%5012+1;
+ const subtotal=q=>Math.floor((q*r+5000)/10000);
+ const delta=subtotal(x)-subtotal(y);
+ const result=x===y?'Minutes match':delta===0?'Same price, different minutes':
+    '$'+(Math.abs(delta)/100).toFixed(2)+(delta>0?' potentially missing':' possibly overbilled');
+ checkPrice(String(x/100),String(y/100),String(r/100),result);
+}

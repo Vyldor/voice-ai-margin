@@ -14,7 +14,7 @@
 <label>Extra free minutes (optional)<input id="free" inputmode="decimal" maxlength="16"></label>
 <section aria-live="polite"><small id="state">Private calculation · USD</small><h2 id="amount">Enter your totals</h2><p id="details">Use zero if no overage appeared on the invoice.</p></section>
 <div id="trial" hidden><p>Did this match your invoice? &nbsp;<a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20feedback%20-%20matched&amp;body=Company%20or%20product%3A%20%0ADid%20you%20use%20your%20own%20business%20data%3F%20%0AWhat%20should%20we%20improve%3F%20%0AWhere%20did%20you%20find%20Vyldor%3F%20%28optional%29%20%0APlease%20leave%20out%20customer%20details%2C%20figures%20and%20credentials.">Yes</a> &nbsp; <a href="mailto:hello@vyldor.com?subject=Revenue%20Recovery%20feedback%20-%20difference&amp;body=Company%20or%20product%3A%20%0ADid%20you%20use%20your%20own%20business%20data%3F%20%0AWhat%20should%20we%20improve%3F%20%0AWhere%20did%20you%20find%20Vyldor%3F%20%28optional%29%20%0APlease%20leave%20out%20customer%20details%2C%20figures%20and%20credentials.">Something was off</a></p><small>Opens an email draft for review. No figures are included.</small></div>
-<p>For fixed rates on total minutes. Check waivers, credits and pending invoices before making adjustments.</p>
+<p>Use one fixed-rate overage line in USD. Each line total rounds to the nearest cent, with half cents rounded up. Check waivers, credits and pending invoices before making adjustments.</p>
 <hr style="border:0;border-top:1px solid #ddd;margin:36px 0">
 <h2>Check your connected accounts</h2>
 <p>Choose Stripe and Vapi in Vyldor. Review the previous UTC month with tagged invoices or confirm a plan from the available options. Vapi US accounts only.</p>
@@ -28,6 +28,8 @@ function parse(v){
 }
 function units(n){return String(n/10000n)+(n%10000n?'.'+String(n%10000n).padStart(4,'0').replace(/0+$/,''):'')}
 const entered=new Set();
+function lineCents(minutes,rate){return (minutes*rate+50000000n)/100000000n}
+function dollars(cents){return '$'+cents/100n+'.'+String(cents%100n).padStart(2,'0')}
 function draw(example=false){
  $('trial').hidden=true;
  const seconds=$('basis').value==='seconds';
@@ -39,10 +41,16 @@ function draw(example=false){
  $('amount').textContent='Enter your totals';$('details').textContent='Use up to four decimal places. Leave the rate blank to compare minutes. Enter 0 for no billed overage.';return}
  $('trial').hidden=example||!keys.slice(0,minutesOnly?3:4).every(k=>entered.has(k));
  const expected=used>included+free?used-included-free:0n;
- const difference=expected-billed,abs=difference<0n?-difference:difference,cents=(abs*(rate??0n)+50000000n)/100000000n;
- const amount='$'+cents/100n+'.'+String(cents%100n).padStart(2,'0');
- $('amount').textContent=difference===0n?'Minutes match':(minutesOnly||cents===0n?units(abs)+' min':amount)+(difference>0n?' potentially missing':' possibly overbilled');
- $('details').textContent=(seconds?units(used)+' rounded minutes · ':'')+units(expected)+' billable extra minutes · '+units(billed)+' invoiced · '+units(abs)+' difference';
+ // Compare two rounded line totals. Rounding a difference of minutes
+ // can hide a one-cent difference or report one when both totals match.
+ const difference=expected-billed,abs=difference<0n?-difference:difference;
+ const due=lineCents(expected,rate??0n),posted=lineCents(billed,rate??0n);
+ const cents=due>posted?due-posted:posted-due;
+ const explanation=(seconds?units(used)+' rounded minutes · ':'')+units(expected)+' billable extra minutes · '+units(billed)+' invoiced · '+units(abs)+' min difference';
+ const compared=minutesOnly?'':' · Expected '+dollars(due)+' vs '+dollars(posted)+' at the invoiced quantity';
+ $('amount').textContent=difference===0n?'Minutes match':!minutesOnly&&cents===0n?'Same price, different minutes':
+    (minutesOnly?units(abs)+' min':dollars(cents))+(difference>0n?' potentially missing':' possibly overbilled');
+ $('details').textContent=explanation+compared;
 }
 function fill(values){entered.clear();keys.forEach((k,i)=>$(k).value=values[i]||'');draw(!!values.length)}
 function basis(){

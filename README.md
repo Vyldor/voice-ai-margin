@@ -63,3 +63,17 @@ For an AI receptionist, pick one recent billing month, use a single plan, and ru
 [Check AI spend after refunds](https://vyldor.github.io/voice-ai-margin/access.html) · [Local read-only monitor](ACCESS.md)
 
 [Reconcile extra voice minutes with an invoice](https://vyldor.github.io/voice-ai-margin/recovery.html) · [Connect Vapi US and Stripe in Vyldor](https://www.vyldor.com/app/recovery)
+
+### Can a smaller difference in minutes cost more?
+
+Compare one fixed-rate overage line from a closed month. At one US cent per minute, with half cents rounded up, these quantities produce different results.
+
+| Minutes owed | Minutes invoiced | Expected | At invoiced quantity | Difference |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.50 | 0.49 | $0.01 | $0.00 | $0.01 short |
+| 1.00 | 0.50 | $0.01 | $0.01 | $0.00 |
+| 0.49 | 0.50 | $0.00 | $0.01 | $0.01 excess |
+
+Round each subtotal before comparing them. Confirm the calculated price against the actual invoice line. Separate charges, adjustments, taxes and deferred usage can change what is due. Run `node recovery.test.cjs` to reproduce the examples and 10,000 checks.
+
+To try it privately, [open the calculator](https://vyldor.github.io/voice-ai-margin/recovery.html?from=voicegithub) and use only totals for one billing period. The optional feedback links open an email draft without your figures. A match, a difference, or the one missing billing rule is useful.
