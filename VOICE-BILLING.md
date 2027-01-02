@@ -69,6 +69,20 @@ Try this example with `vyldor_check_workspace_month` over MCP or POST it as JSON
 
 Count each charge once. If the final invoice already accounts for a deposit, leave it out of the minute total. Run one check per customer, billing period and shared allowance. These checks do not read payment records, change invoices or prove collection.
 
+## What if my client pays a fixed euro rate?
+
+An [agency selling voice AI in Europe](https://ideas.gohighlevel.com/saas/p/usage-based-saas-rebilling-with-included-limits-overage-pricing) asked how to keep a fixed euro price when its supplier bills in dollars. Check the client invoice using the rate in the client agreement. A change in the supplier’s exchange rate affects your margin.
+
+Try this example in the [minute checker](https://www.vyldor.com/minutes?from=voicegithub). Choose **Already rounded**. Enter 620 minutes used, 500 included and 20 free under **More options**. That leaves 100 extra minutes. Enter **`€0,25`** for the rate. Put the symbol first. Without a symbol the checker assumes dollars.
+
+| Extra minutes billed across the month | Billed at the agreed rate | What to check |
+| ---: | ---: | --- |
+| 80 | €20 | €5 may be missing |
+| 100 | €25 | Minutes match |
+| 120 | €30 | €5 may be too much |
+
+This compares quantities at one rate. If the invoice shows 100 extra minutes at €0.30, the minutes still match. Check the unit price too. In that case the line is €5 higher than agreed, before taxes or separate credits.
+
 ## Does this match one of your invoices?
 
 Try [one closed month](https://www.vyldor.com/minutes?from=voicegithub) and select **It matched**, **Different result** or **Missing a rule**. The browser check keeps figures on your device. The hosted API and MCP tools receive their inputs, so use only anonymous totals you are allowed to share.
