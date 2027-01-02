@@ -70,3 +70,25 @@ for(let i=0;i<10000;i++){
     '$'+(Math.abs(delta)/100).toFixed(2)+(delta>0?' potentially missing':' possibly overbilled');
  checkPrice(String(x/100),String(y/100),String(r/100),result);
 }
+
+// Rates on the EUR path use major units, with no conversion from USD.
+nodes.sample.onclick();nodes.currency.value='eur';nodes.currency.onchange();
+assert.equal(nodes.used.value,'');assert.equal(nodes.rate.value,'');
+nodes.sample.onclick();assert.equal(nodes.amount.textContent,'€20.00 potentially missing');
+assert(nodes.trial.hidden);
+for(const value of ['0,25','€0.25','0,25 €','0.25\u00a0€','€\u202f0,25']){
+ checkPrice('100','80',value,'€5.00 potentially missing','Expected €25.00 vs €20.00');
+ checkPrice('100','120',value,'€5.00 possibly overbilled');
+ checkPrice('100','100',value,'Minutes match');
+}
+checkPrice('0.50','0.49','€0.01','€0.01 potentially missing');
+checkPrice('50','49','0.0001 €','€0.01 potentially missing');
+for(const invalid of ['0','$0.25','€0.25€','0,2.5','-1','25 cents','0,12345','€','€25 USD']){
+ checkPrice('100','80',invalid,'Check the euro rate');assert(nodes.trial.hidden)
+}
+checkPrice('100','80','','20 min potentially missing');
+checkPrice('100','80','0.25','€5.00 potentially missing');
+nodes.currency.value='usd';nodes.currency.onchange();
+assert.equal(nodes.rate.value,'');assert.equal(nodes.used.value,'100');assert.equal(nodes.amount.textContent,'20 min potentially missing');
+checkPrice('100','80','25','$5.00 potentially missing');
+checkPrice('100','80','€0,25','Enter your totals');

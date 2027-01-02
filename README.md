@@ -68,6 +68,8 @@ For an AI receptionist, pick one recent billing month, use a single plan, and ru
 
 ### Can a smaller difference in minutes cost more?
 
+[Check a euro invoice](https://vyldor.github.io/voice-ai-margin/recovery.html?from=voicegithub#eur) with a fixed price per extra minute. In euro mode, enter `0,25 €`, `€0.25` or `0,25` for 25 cents. The default US mode expects `25` for 25 US cents. Changing units clears the rate. No exchange rate is applied.
+
 Compare one fixed-rate overage line from a closed month. At one US cent per minute, with half cents rounded up, these quantities produce different results.
 
 | Minutes owed | Minutes invoiced | Expected | At invoiced quantity | Difference |

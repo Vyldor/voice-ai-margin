@@ -73,7 +73,9 @@ Count each charge once. If the final invoice already accounts for a deposit, lea
 
 An [agency selling voice AI in Europe](https://ideas.gohighlevel.com/saas/p/usage-based-saas-rebilling-with-included-limits-overage-pricing) asked how to keep a fixed euro price when its supplier bills in dollars. Check the client invoice using the rate in the client agreement. A change in the supplier’s exchange rate affects your margin.
 
-Try this example in the [minute checker](https://www.vyldor.com/minutes?from=voicegithub). Choose **Already rounded**. Enter 620 minutes used, 500 included and 20 free under **More options**. That leaves 100 extra minutes. Enter **`€0,25`** for the rate. Put the symbol first. Without a symbol the checker assumes dollars.
+[Open the euro calculator](https://vyldor.github.io/voice-ai-margin/recovery.html?from=voicegithub#eur) for a single fixed-rate line. Enter 620 used, 500 included, 80 invoiced, `0,25 €` per extra minute and 20 free. The expected charge is €25. The 80 minutes on the bill represent €20, a €5 difference.
+
+For per-call rounding, try this example in the [minute checker](https://www.vyldor.com/minutes?from=voicegithub). Choose **Already rounded**. Enter 620 minutes used, 500 included and 20 free under **More options**. That leaves 100 extra minutes. Enter **`€0,25`** for the rate. Put the symbol first. Without a symbol the checker assumes dollars.
 
 | Extra minutes billed across the month | Billed at the agreed rate | What to check |
 | ---: | ---: | --- |
